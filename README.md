@@ -1,8 +1,7 @@
 # Cert-Sync
 
 Zero-touch sync of renewed Let's Encrypt **wildcard certificates** from a
-certbot host (e.g. a [TacticalRMM](https://docs.tacticalrmm.com/) server) to an
-**nginx-based reverse proxy** over SSH.
+certbot host to an **nginx-based reverse proxy** over SSH.
 
 When you renew a wildcard cert with certbot, this tool pushes the new
 `fullchain.pem` / `privkey.pem` to your proxy and reloads it — automatically on
@@ -11,12 +10,18 @@ every renewal. No manual copying, no proxy reconfiguration, no downtime.
 It is a single self-contained bash script with an interactive installer. Run it
 once; renewals take care of themselves from then on.
 
+**Use case examples:**
+- Certbot on a [TacticalRMM](https://docs.tacticalrmm.com/) server → Nginx Proxy Manager
+- Dedicated cert box → SWAG container
+- VPS with certbot → jwilder nginx-proxy on another server
+- Any nginx variant (nginx, OpenResty, Angie, Tengine) → any nginx-based proxy
+
 ---
 
 ## Why this exists
 
 Certbot renews a cert on host **A**, but the cert is actually *served* by a
-reverse proxy on host **B** (Nginx Proxy Manager, plain nginx, SWAG, etc.).
+reverse proxy on host **B** (Nginx Proxy Manager, SWAG, plain nginx, etc.).
 Nothing in stock certbot bridges that gap. People end up copying PEM files by
 hand and forgetting, until a site starts serving an expired certificate.
 
@@ -69,7 +74,7 @@ read/echo prompts, so it still works over a dumb console.
 
 ## Requirements
 
-**On the certbot host (where you run the script):**
+**On the certbot host** (any Linux box running certbot):
 
 - `bash`, `ssh`, `scp`, `openssl`, `certbot`
 - `whiptail` (or `gum`) for the nice UI — optional
@@ -110,7 +115,9 @@ The installer walks you through:
 5. **Hook install** — installs the deploy hook, a `sudo certsync` manual
    trigger, registers a `renew_hook`, and (optionally) the drift watchdog.
 6. **Initial sync** — runs the whole pipeline once as an end-to-end test.
-7. **(Optional) Reload TacticalRMM** — runs `update.sh --force` to apply.
+7. **(Optional) Reload services** — if running on TacticalRMM, offers to run
+   `update.sh --force` to apply changes; otherwise, you restart your services
+   manually as needed.
 
 ---
 
