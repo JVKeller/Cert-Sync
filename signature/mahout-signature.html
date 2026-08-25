@@ -1,0 +1,370 @@
+<!-- ==========================================================================
+     MAHOUT COMPUTER SERVICES / EMAIL SIGNATURE
+     ==========================================================================
+     Three layers, in order of how likely they are to survive a mail client:
+
+       1. INLINE STYLES  - the whole signature is legible with nothing but these.
+                           This is what Gmail keeps. Never move anything
+                           load-bearing out of here.
+       2. STYLE BLOCK    - enhancement only: hover, motion, dark-mode defence,
+                           mobile stacking, disclaimer collapse. Every rule here
+                           is safe to lose.
+       3. MSO CONDITIONALS - Outlook on Windows renders through Word, which has
+                           no SVG, radius, shadow or gradient. It gets flat
+                           equivalents so it stays readable instead of broken.
+
+     Note: no comment in this file may contain a literal style tag. Sanitizers
+     that strip styling by regex will happily match from a mention in a comment
+     all the way to the real closing tag, taking the markup between with it.
+
+     Placeholders to replace before use are listed in README.md, section 4.
+     ========================================================================== -->
+<div lang="en" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 14px 4px; width: 100%; max-width: 620px; background-color: transparent;">
+
+  <style>
+    /* ---------------------------------------------------------------
+       Tell the client this artwork is already dark. Clients that honour
+       it stop trying to invert it for us.
+       --------------------------------------------------------------- */
+    :root { color-scheme: dark light; supported-color-schemes: dark light; }
+
+    /* ---------------------------------------------------------------
+       1. MOTION - all of it gated behind an explicit opt-in. A reader
+          with "reduce motion" set gets a static card, not a slower one.
+       --------------------------------------------------------------- */
+    @media (prefers-reduced-motion: no-preference) {
+
+      /* Gyroscope rings. CSS rather than SVG SMIL so this gate can reach
+         them, and so they simply sit still where CSS is stripped. */
+      .gyro-outer, .gyro-inner, .gyro-core {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .gyro-outer { animation: gyroSpin 14s linear infinite; }
+      .gyro-inner { animation: gyroSpin 8s linear infinite reverse; }
+      .gyro-core  { animation: corePulse 2.4s ease-in-out infinite; }
+
+      @keyframes gyroSpin { to { transform: rotate(360deg); } }
+      @keyframes corePulse {
+        0%, 100% { opacity: 0.35; }
+        50%      { opacity: 1; }
+      }
+
+      /* Name glitch, on hover only. Shorter and shallower than a loop that
+         runs forever - it reads as a flourish rather than a fault. */
+      .sig-name:hover {
+        animation: nameGlitch 0.55s steps(1, end) 2;
+      }
+      @keyframes nameGlitch {
+        0%, 100% { text-shadow: none; transform: none; }
+        12% { text-shadow: -2px 0 #06b6d4, 2px 0 #ef4444; transform: translateX(1px); }
+        24% { text-shadow: 2px 0 #06b6d4, -2px 0 #a855f7; transform: translateX(-1px); }
+        36% { text-shadow: -1px 0 #ef4444, 1px 0 #06b6d4; transform: none; }
+        48% { text-shadow: none; transform: none; }
+        72% { text-shadow: 1px 0 #a855f7, -1px 0 #06b6d4; transform: translateX(1px); }
+      }
+    }
+
+    /* ---------------------------------------------------------------
+       2. INTERACTION - safe to lose entirely.
+       --------------------------------------------------------------- */
+    .sig-name { display: inline-block; }
+
+    .sig-btn {
+      transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1),
+                  box-shadow 0.25s ease, border-color 0.25s ease,
+                  background-color 0.25s ease;
+    }
+    .sig-btn:hover {
+      transform: translateY(-2px);
+      background-color: #111827 !important;
+      border-color: #06b6d4 !important;
+      color: #f8fafc !important;
+      box-shadow: 0 5px 14px rgba(6, 182, 212, 0.28);
+    }
+    .sig-btn:active { transform: translateY(1px); box-shadow: none; }
+
+    /* Visible keyboard focus. Signatures are full of links; a keyboard or
+       switch user needs to see where they are. */
+    .sig-btn:focus-visible,
+    .sig-link:focus-visible,
+    .sig-legal > summary:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .sig-link:hover { text-decoration: underline !important; }
+
+    .qr-tile { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .qr-tile:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+    }
+
+    /* ---------------------------------------------------------------
+       3. COLLAPSIBLE DISCLAIMER
+          <details> is native in Apple Mail, iOS Mail and Thunderbird.
+          Clients that strip the tag keep the text inside it, so the
+          disclaimer is still delivered - it just isn't folded away.
+          That is the correct way round for a legal notice.
+       --------------------------------------------------------------- */
+    .sig-legal > summary { list-style: none; cursor: pointer; display: inline-block; }
+    .sig-legal > summary::-webkit-details-marker { display: none; }
+    .sig-legal > summary::marker { content: ""; }
+    .sig-legal > summary:hover span { color: #06b6d4 !important; }
+    .sig-legal > summary::before {
+      content: "\25B8";
+      display: inline-block;
+      margin-right: 6px;
+      color: #06b6d4;
+      transition: transform 0.2s ease;
+    }
+    .sig-legal[open] > summary::before { transform: rotate(90deg); }
+
+    /* ---------------------------------------------------------------
+       4. DARK-MODE DEFENCE
+          Outlook.com rewrites colours under [data-ogsc] / [data-ogsb].
+          Restate the palette so a dark card is not "helpfully" inverted
+          into light-grey text on white.
+       --------------------------------------------------------------- */
+    [data-ogsc] .bg-deep,  [data-ogsb] .bg-deep  { background-color: #06080f !important; }
+    [data-ogsc] .bg-panel, [data-ogsb] .bg-panel { background-color: #090d16 !important; }
+    [data-ogsc] .bg-inset, [data-ogsb] .bg-inset { background-color: #030712 !important; }
+    [data-ogsc] .t-hi   { color: #f8fafc !important; }
+    [data-ogsc] .t-mid  { color: #cbd5e1 !important; }
+    [data-ogsc] .t-lo   { color: #94a3b8 !important; }
+    [data-ogsc] .t-dim  { color: #8695a8 !important; }
+    [data-ogsc] .t-cyan { color: #06b6d4 !important; }
+    [data-ogsc] .t-link { color: #38bdf8 !important; }
+
+    /* ---------------------------------------------------------------
+       5. NARROW VIEWPORTS - stack the three columns.
+       --------------------------------------------------------------- */
+    @media only screen and (max-width: 480px) {
+      .col-stack {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-right: 0 !important;
+        border-left: 0 !important;
+        padding: 0 !important;
+        text-align: left !important;
+      }
+      .col-brand {
+        border-bottom: 1px solid #1e293b !important;
+        padding-bottom: 14px !important;
+        margin-bottom: 14px !important;
+      }
+      .col-id { padding-bottom: 14px !important; }
+      .col-qr { text-align: left !important; }
+      .col-qr img { margin: 0 !important; }
+    }
+
+    /* ---------------------------------------------------------------
+       6. PRINT - ink-safe. A signature printed as a black slab wastes
+          half a toner cartridge.
+       --------------------------------------------------------------- */
+    @media print {
+      .bg-deep, .bg-panel, .bg-inset { background: none !important; }
+      .t-hi, .t-mid, .t-lo, .t-dim { color: #000 !important; }
+      .t-cyan, .t-link { color: #0369a1 !important; }
+      /* The disclaimer is left to print if it is open. Suppressing a legal
+         notice to save ink is not a trade worth making. */
+      .sig-legal-body { border-color: #94a3b8 !important; }
+    }
+  </style>
+
+  <!--[if mso]>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600"><tr><td>
+  <![endif]-->
+
+  <!-- ============================ CARD ============================ -->
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#06080f" class="bg-deep"
+         style="width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);">
+
+    <!-- ---------- TRUST STRIP ---------- -->
+    <tr>
+      <td colspan="2" bgcolor="#090d16" class="bg-panel"
+          style="background-color: #090d16; padding: 6px 14px; border-bottom: 1px solid #1e293b; border-radius: 9px 9px 0 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+          <tr>
+            <td align="left" class="t-cyan"
+                style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;">
+              <span style="color: #10b981;" aria-hidden="true">&#9679;</span> S/MIME SIGNED &#183; DMARC ENFORCED
+            </td>
+            <td align="right" class="t-dim"
+                style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;">
+              MAHOUTCOMPUTER.COM
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- ---------- BODY ---------- -->
+    <tr>
+      <td style="padding: 20px 22px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+          <tr>
+
+            <!-- ===== BRAND ===== -->
+            <td valign="middle" width="228" class="col-stack col-brand"
+                style="width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle" style="padding-right: 11px;">
+                    <!--[if mso]>
+                    <img src="https://mahoutcomputer.com/sig/mark-gyro.png" width="44" height="44"
+                         alt="Mahout Computer Services" style="display:block;border:0;" />
+                    <![endif]-->
+                    <!--[if !mso]><!-->
+                    <svg viewBox="0 0 60 60" width="44" height="44" role="img" aria-label="Mahout Computer Services" style="display: block;">
+                      <circle class="gyro-outer" cx="30" cy="30" r="26" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="12 6" opacity="0.85"/>
+                      <circle class="gyro-inner" cx="30" cy="30" r="18" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="20 10 5 10"/>
+                      <circle class="gyro-core"  cx="30" cy="30" r="4"  fill="#06b6d4"/>
+                    </svg>
+                    <!--<![endif]-->
+                  </td>
+                  <td valign="middle">
+                    <div class="t-lo" style="font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 25px; font-weight: 300; letter-spacing: -1px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 26px;">
+                      M<span class="t-hi" style="font-weight: 900; color: #f8fafc;">ahout</span>
+                    </div>
+                    <div class="t-cyan" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #06b6d4; text-transform: uppercase; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;">
+                      Computer Services
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+
+            <!-- ===== IDENTITY (schema.org Person, machine-readable) ===== -->
+            <td valign="middle" width="212" class="col-stack col-id"
+                style="width: 212px; padding-left: 16px; padding-right: 12px;"
+                itemscope itemtype="https://schema.org/Person">
+
+              <div class="sig-name t-hi" itemprop="name"
+                   style="font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;">
+                Jeff Keller
+              </div>
+
+              <div itemprop="jobTitle"
+                   style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;">
+                IT ADMINISTRATOR &#47;&#47; INFRASTRUCTURE
+              </div>
+
+              <div itemprop="worksFor" itemscope itemtype="https://schema.org/Organization" style="display: none;">
+                <span itemprop="name">Mahout Computer Services</span>
+                <span itemprop="url">https://www.mahoutcomputer.com</span>
+              </div>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top: 9px;">
+                <tr>
+                  <td class="t-cyan" width="44" style="width: 44px; color: #06b6d4; font-weight: 700; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;">MOBILE</td>
+                  <td style="mso-line-height-rule: exactly; line-height: 19px;">
+                    <a class="sig-link t-mid" itemprop="telephone" href="tel:+17163200004"
+                       style="color: #cbd5e1; text-decoration: none; font-size: 11.5px;">716.320.0004</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="t-cyan" style="color: #06b6d4; font-weight: 700; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;">EMAIL</td>
+                  <td style="mso-line-height-rule: exactly; line-height: 19px;">
+                    <a class="sig-link t-link" itemprop="email" href="mailto:jeff@mahoutcomputer.com"
+                       style="color: #38bdf8; text-decoration: none; font-weight: 600; font-size: 11.5px;">jeff@mahoutcomputer.com</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="t-cyan" style="color: #06b6d4; font-weight: 700; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;">WEB</td>
+                  <td style="mso-line-height-rule: exactly; line-height: 19px;">
+                    <a class="sig-link t-mid" itemprop="url" href="https://www.mahoutcomputer.com" target="_blank" rel="noopener"
+                       style="color: #cbd5e1; text-decoration: none; font-size: 11.5px;">www.mahoutcomputer.com</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+
+            <!-- ===== SCAN-TO-SAVE ===== -->
+            <td valign="middle" width="112" align="center" class="col-stack col-qr"
+                style="width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;">
+              <a href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener" style="text-decoration: none;">
+                <img class="qr-tile" src="https://mahoutcomputer.com/sig/qr-url.png"
+                     width="88" height="88" alt="QR code: scan to save Jeff Keller's contact card"
+                     style="display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;" />
+              </a>
+              <div class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;">
+                Scan &#8594; Save Contact
+              </div>
+            </td>
+
+          </tr>
+        </table>
+
+        <!-- ---------- ACTIONS ---------- -->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin-top: 16px; border-top: 1px solid #1e293b;">
+          <tr>
+            <td style="padding-top: 13px;">
+
+              <!--[if mso]>
+              <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+                           href="https://mahoutcomputer.com/jk.vcf" style="height:30px;v-text-anchor:middle;width:158px;"
+                           arcsize="20%" strokecolor="#0284c7" fillcolor="#0b1120">
+                <w:anchorlock/>
+                <center style="color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;">ADD TO CONTACTS</center>
+              </v:roundrect>&nbsp;
+              <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+                           href="https://cal.mahoutcomputer.com/jeff/15min" style="height:30px;v-text-anchor:middle;width:130px;"
+                           arcsize="20%" strokecolor="#1e293b" fillcolor="#0b1120">
+                <w:anchorlock/>
+                <center style="color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;">BOOK 15 MIN</center>
+              </v:roundrect>
+              <![endif]-->
+
+              <!--[if !mso]><!-->
+              <a class="sig-btn t-mid" href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener"
+                 style="display: inline-block; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;">
+                <span aria-hidden="true">&#8595;</span> Add to Contacts
+              </a>
+              <a class="sig-btn t-mid" href="https://cal.mahoutcomputer.com/jeff/15min" target="_blank" rel="noopener"
+                 style="display: inline-block; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;">
+                <span aria-hidden="true">&#9678;</span> Book 15 Min
+              </a>
+              <!--<![endif]-->
+
+              <!-- ---------- COLLAPSIBLE DISCLAIMER ---------- -->
+              <div style="margin-top: 12px;">
+              <details class="sig-legal">
+                <summary style="cursor: pointer; padding: 3px 0;"><span class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;">Confidentiality &amp; verification</span></summary>
+                <div class="sig-legal-body bg-inset" style="background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;">
+
+                  <div class="t-lo" style="font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;">
+                    This message contains confidential information and is intended only for the named
+                    recipients. If you are not an intended recipient, please do not disseminate,
+                    distribute or copy this e-mail; notify us by reply and delete it from your system.
+                    E-mail transmission cannot be guaranteed secure or error-free, as messages may be
+                    intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
+                    accept no liability for errors or omissions arising from transmission.
+                  </div>
+
+                  <div style="border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;">
+                    <span class="t-cyan" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;">S/MIME SHA&#8209;256</span>
+                    <span class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;">
+                      &nbsp;0000&nbsp;0000&nbsp;0000&nbsp;0000 &#183; <span style="font-style: italic;">set your real thumbprint &#8212; README &#167;4</span>
+                    </span>
+                  </div>
+
+                </div>
+              </details>
+              </div>
+
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+  <!--[if mso]>
+  </td></tr></table>
+  <![endif]-->
+
+</div>
