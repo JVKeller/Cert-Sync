@@ -63,6 +63,70 @@
         48% { text-shadow: none; transform: none; }
         72% { text-shadow: 1px 0 #a855f7, -1px 0 #06b6d4; transform: translateX(1px); }
       }
+
+    /* ---------------------------------------------------------------
+       1b. BOOT SEQUENCE, CARET, SCANLINES, TYPEWRITER
+           All of it lives inside the reduced-motion gate above, which
+           matters for more than politeness: the boot keyframes are what
+           set the starting opacity. No animation, no hidden elements -
+           a client that drops the styling shows a finished card, and a
+           reader who asked for less motion sees one too.
+       --------------------------------------------------------------- */
+
+      /* Elements assemble top-left to bottom-right, roughly the order
+         you would read them. */
+      @keyframes bootIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to   { opacity: 1; transform: none; }
+      }
+      .boot { animation: bootIn 0.42s cubic-bezier(0.22,0.68,0.3,1) both; }
+      .boot-1 { animation-delay: 0.06s; }
+      .boot-2 { animation-delay: 0.16s; }
+      .boot-4 { animation-delay: 0.52s; }
+      .boot-5 { animation-delay: 0.62s; }
+      .boot-6 { animation-delay: 0.72s; }
+      .boot-7 { animation-delay: 0.79s; }
+      .boot-8 { animation-delay: 0.88s; }
+
+      /* The job title types itself in. max-width rather than width, so the
+         element still sizes to its own content and the end frame cannot
+         clip or stretch the text. */
+      .type-line {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: bottom;
+        border-right: 1px solid #a855f7;
+        animation: typeLine 1.05s steps(34, end) 0.26s both,
+                   caretBlink 0.9s steps(1, end) 1.31s 3 forwards;
+      }
+      @keyframes typeLine {
+        from { max-width: 0; }
+        to   { max-width: 260px; }
+      }
+      @keyframes caretBlink {
+        0%, 49%   { border-right-color: #a855f7; }
+        50%, 100% { border-right-color: transparent; }
+      }
+
+      /* Terminal caret in the header strip. */
+      .term-caret { animation: caretPulse 1.1s steps(1, end) infinite; }
+      @keyframes caretPulse { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      /* CRT scanlines, drifting one line-pair every eight seconds. Slow
+         enough to read as texture rather than movement. */
+      .sig-card {
+        background-image:
+          repeating-linear-gradient(to bottom,
+            rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px,
+            transparent 1px, transparent 3px),
+          radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%) !important;
+        animation: scanDrift 8s linear infinite;
+      }
+      @keyframes scanDrift {
+        from { background-position: 0 0, 0 0; }
+        to   { background-position: 0 3px, 0 0; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -179,7 +243,7 @@
   <![endif]-->
 
   <!-- ============================ CARD ============================ -->
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#06080f" class="bg-deep"
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#06080f" class="bg-deep sig-card"
          style="width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);">
 
     <!-- ---------- TRUST STRIP ---------- -->
@@ -190,7 +254,7 @@
           <tr>
             <td align="left" class="t-cyan"
                 style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;">
-              <span style="color: #10b981;" aria-hidden="true">&#9679;</span> S/MIME SIGNED &#183; DMARC ENFORCED
+              jeff@mahout:~$<span class="term-caret" aria-hidden="true">&#9608;</span>
             </td>
             <td align="right" class="t-dim"
                 style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;">
@@ -210,7 +274,7 @@
             <!-- ===== BRAND ===== -->
             <td valign="middle" width="228" class="col-stack col-brand"
                 style="width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boot boot-1">
                 <tr>
                   <td valign="middle" style="padding-right: 11px;">
                     <!--[if mso]>
@@ -242,12 +306,12 @@
                 style="width: 212px; padding-left: 16px; padding-right: 12px;"
                 itemscope itemtype="https://schema.org/Person">
 
-              <div class="sig-name t-hi" itemprop="name"
+              <div class="sig-name t-hi boot boot-2" itemprop="name"
                    style="font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;">
                 Jeff Keller
               </div>
 
-              <div itemprop="jobTitle"
+              <div class="type-line" itemprop="jobTitle"
                    style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;">
                 IT ADMINISTRATOR &#47;&#47; INFRASTRUCTURE
               </div>
@@ -257,7 +321,7 @@
                 <span itemprop="url">https://www.mahoutcomputer.com</span>
               </div>
 
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top: 9px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="boot boot-4" style="margin-top: 9px;">
                 <tr>
                   <td class="t-cyan" width="44" style="width: 44px; color: #06b6d4; font-weight: 700; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;">MOBILE</td>
                   <td style="mso-line-height-rule: exactly; line-height: 19px;">
@@ -285,12 +349,12 @@
             <!-- ===== SCAN-TO-SAVE ===== -->
             <td valign="middle" width="112" align="center" class="col-stack col-qr"
                 style="width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;">
-              <a href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener" style="text-decoration: none;">
+              <a class="boot boot-5" href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener" style="text-decoration: none;">
                 <img class="qr-tile" src="https://mahoutcomputer.com/sig/qr-url.png"
                      width="88" height="88" alt="QR code: scan to save Jeff Keller's contact card"
                      style="display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;" />
               </a>
-              <div class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;">
+              <div class="t-dim boot boot-5" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;">
                 Scan &#8594; Save Contact
               </div>
             </td>
@@ -311,28 +375,28 @@
                 <center style="color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;">ADD TO CONTACTS</center>
               </v:roundrect>&nbsp;
               <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
-                           href="https://cal.mahoutcomputer.com/jeff/15min" style="height:30px;v-text-anchor:middle;width:130px;"
+                           href="sms:+17163200004" style="height:30px;v-text-anchor:middle;width:132px;"
                            arcsize="20%" strokecolor="#1e293b" fillcolor="#0b1120">
                 <w:anchorlock/>
-                <center style="color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;">BOOK 15 MIN</center>
+                <center style="color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;">SEND A TEXT</center>
               </v:roundrect>
               <![endif]-->
 
               <!--[if !mso]><!-->
-              <a class="sig-btn t-mid" href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener"
+              <a class="sig-btn t-mid boot boot-6" href="https://mahoutcomputer.com/jk.vcf" target="_blank" rel="noopener"
                  style="display: inline-block; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;">
                 <span aria-hidden="true">&#8595;</span> Add to Contacts
               </a>
-              <a class="sig-btn t-mid" href="https://cal.mahoutcomputer.com/jeff/15min" target="_blank" rel="noopener"
+              <a class="sig-btn t-mid boot boot-7" href="sms:+17163200004"
                  style="display: inline-block; font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;">
-                <span aria-hidden="true">&#9678;</span> Book 15 Min
+                <span aria-hidden="true">&#9993;</span> Send a Text
               </a>
               <!--<![endif]-->
 
               <!-- ---------- COLLAPSIBLE DISCLAIMER ---------- -->
-              <div style="margin-top: 12px;">
+              <div class="boot boot-8" style="margin-top: 12px;">
               <details class="sig-legal">
-                <summary style="cursor: pointer; padding: 3px 0;"><span class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;">Confidentiality &amp; verification</span></summary>
+                <summary style="cursor: pointer; padding: 3px 0;"><span class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;">Confidentiality notice</span></summary>
                 <div class="sig-legal-body bg-inset" style="background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;">
 
                   <div class="t-lo" style="font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;">
@@ -342,13 +406,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  </div>
-
-                  <div style="border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;">
-                    <span class="t-cyan" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;">S/MIME SHA&#8209;256</span>
-                    <span class="t-dim" style="font-family: 'SF Mono', SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;">
-                      &nbsp;0000&nbsp;0000&nbsp;0000&nbsp;0000 &#183; <span style="font-style: italic;">set your real thumbprint &#8212; README &#167;4</span>
-                    </span>
                   </div>
 
                 </div>

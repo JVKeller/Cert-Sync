@@ -97,6 +97,70 @@
         48% { text-shadow: none; transform: none; }
         72% { text-shadow: 1px 0 #a855f7, -1px 0 #06b6d4; transform: translateX(1px); }
       }
+
+    /* ---------------------------------------------------------------
+       1b. BOOT SEQUENCE, CARET, SCANLINES, TYPEWRITER
+           All of it lives inside the reduced-motion gate above, which
+           matters for more than politeness: the boot keyframes are what
+           set the starting opacity. No animation, no hidden elements -
+           a client that drops the styling shows a finished card, and a
+           reader who asked for less motion sees one too.
+       --------------------------------------------------------------- */
+
+      /* Elements assemble top-left to bottom-right, roughly the order
+         you would read them. */
+      @keyframes bootIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to   { opacity: 1; transform: none; }
+      }
+      .boot { animation: bootIn 0.42s cubic-bezier(0.22,0.68,0.3,1) both; }
+      .boot-1 { animation-delay: 0.06s; }
+      .boot-2 { animation-delay: 0.16s; }
+      .boot-4 { animation-delay: 0.52s; }
+      .boot-5 { animation-delay: 0.62s; }
+      .boot-6 { animation-delay: 0.72s; }
+      .boot-7 { animation-delay: 0.79s; }
+      .boot-8 { animation-delay: 0.88s; }
+
+      /* The job title types itself in. max-width rather than width, so the
+         element still sizes to its own content and the end frame cannot
+         clip or stretch the text. */
+      .type-line {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: bottom;
+        border-right: 1px solid #a855f7;
+        animation: typeLine 1.05s steps(34, end) 0.26s both,
+                   caretBlink 0.9s steps(1, end) 1.31s 3 forwards;
+      }
+      @keyframes typeLine {
+        from { max-width: 0; }
+        to   { max-width: 260px; }
+      }
+      @keyframes caretBlink {
+        0%, 49%   { border-right-color: #a855f7; }
+        50%, 100% { border-right-color: transparent; }
+      }
+
+      /* Terminal caret in the header strip. */
+      .term-caret { animation: caretPulse 1.1s steps(1, end) infinite; }
+      @keyframes caretPulse { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      /* CRT scanlines, drifting one line-pair every eight seconds. Slow
+         enough to read as texture rather than movement. */
+      .sig-card {
+        background-image:
+          repeating-linear-gradient(to bottom,
+            rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px,
+            transparent 1px, transparent 3px),
+          radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%) !important;
+        animation: scanDrift 8s linear infinite;
+      }
+      @keyframes scanDrift {
+        from { background-position: 0 0, 0 0; }
+        to   { background-position: 0 3px, 0 0; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -213,7 +277,7 @@
   &lt;![endif]--&gt;
 
   &lt;!-- ============================ CARD ============================ --&gt;
-  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep&quot;
+  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep sig-card&quot;
          style=&quot;width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);&quot;&gt;
 
     &lt;!-- ---------- TRUST STRIP ---------- --&gt;
@@ -224,7 +288,7 @@
           &lt;tr&gt;
             &lt;td align=&quot;left&quot; class=&quot;t-cyan&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
-              &lt;span style=&quot;color: #10b981;&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9679;&lt;/span&gt; S/MIME SIGNED &amp;#183; DMARC ENFORCED
+              jeff@mahout:~$&lt;span class=&quot;term-caret&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9608;&lt;/span&gt;
             &lt;/td&gt;
             &lt;td align=&quot;right&quot; class=&quot;t-dim&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
@@ -244,7 +308,7 @@
             &lt;!-- ===== BRAND ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;228&quot; class=&quot;col-stack col-brand&quot;
                 style=&quot;width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;&quot;&gt;
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-1&quot;&gt;
                 &lt;tr&gt;
                   &lt;td valign=&quot;middle&quot; style=&quot;padding-right: 11px;&quot;&gt;
                     &lt;!--[if mso]&gt;
@@ -276,12 +340,12 @@
                 style=&quot;width: 212px; padding-left: 16px; padding-right: 12px;&quot;
                 itemscope itemtype=&quot;https://schema.org/Person&quot;&gt;
 
-              &lt;div class=&quot;sig-name t-hi&quot; itemprop=&quot;name&quot;
+              &lt;div class=&quot;sig-name t-hi boot boot-2&quot; itemprop=&quot;name&quot;
                    style=&quot;font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;&quot;&gt;
                 Jeff Keller
               &lt;/div&gt;
 
-              &lt;div itemprop=&quot;jobTitle&quot;
+              &lt;div class=&quot;type-line&quot; itemprop=&quot;jobTitle&quot;
                    style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;&quot;&gt;
                 IT ADMINISTRATOR &amp;#47;&amp;#47; INFRASTRUCTURE
               &lt;/div&gt;
@@ -291,7 +355,7 @@
                 &lt;span itemprop=&quot;url&quot;&gt;https://www.mahoutcomputer.com&lt;/span&gt;
               &lt;/div&gt;
 
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin-top: 9px;&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-4&quot; style=&quot;margin-top: 9px;&quot;&gt;
                 &lt;tr&gt;
                   &lt;td class=&quot;t-cyan&quot; width=&quot;44&quot; style=&quot;width: 44px; color: #06b6d4; font-weight: 700; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;MOBILE&lt;/td&gt;
                   &lt;td style=&quot;mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;
@@ -319,12 +383,12 @@
             &lt;!-- ===== SCAN-TO-SAVE ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;112&quot; align=&quot;center&quot; class=&quot;col-stack col-qr&quot;
                 style=&quot;width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;&quot;&gt;
-              &lt;a href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
+              &lt;a class=&quot;boot boot-5&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
                 &lt;img class=&quot;qr-tile&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUGCA/i6PCaUY5zAAABD0lEQVR42u2Z2w7DIAxDrf3/P3sXiJNOk/q+A1VbFPGCRWwnyHdDZwV7hdb4/N+R18xK1A/djX9aoQLtM5EXLh5RIB7ShqLORZ0QNB7eiPjgsXbeRGKj8fDef6XM/lD5Q4Mz+sHqy1TfcGvHiPxRUDSTRICJ+WI1AEN0Fy5EPDZnWP3mS9SXtusaWiMqf6TUaZu6TAiVP0pbHCsC5g/726NWCmHruaSLh/+QwfwxShlZaP6oRpA7FkywfFqIJGkiNEQ+Vautp9wy+UODR5MopTPc+rYaQZoTev/j0gmx4f11V6mrRND95EEmkRgwHjFmcezo+5fkijxUF34/t29f+siQ9eWiLeb603O/f1b8Hk+PlybGUVRt8QAAAABJRU5ErkJggg==&quot;
                      width=&quot;88&quot; height=&quot;88&quot; alt=&quot;QR code: scan to save Jeff Keller&#x27;s contact card&quot;
                      style=&quot;display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;&quot; /&gt;
               &lt;/a&gt;
-              &lt;div class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
+              &lt;div class=&quot;t-dim boot boot-5&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
                 Scan &amp;#8594; Save Contact
               &lt;/div&gt;
             &lt;/td&gt;
@@ -345,28 +409,28 @@
                 &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;ADD TO CONTACTS&lt;/center&gt;
               &lt;/v:roundrect&gt;&amp;nbsp;
               &lt;v:roundrect xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:w=&quot;urn:schemas-microsoft-com:office:word&quot;
-                           href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; style=&quot;height:30px;v-text-anchor:middle;width:130px;&quot;
+                           href=&quot;sms:+17163200004&quot; style=&quot;height:30px;v-text-anchor:middle;width:132px;&quot;
                            arcsize=&quot;20%&quot; strokecolor=&quot;#1e293b&quot; fillcolor=&quot;#0b1120&quot;&gt;
                 &lt;w:anchorlock/&gt;
-                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;BOOK 15 MIN&lt;/center&gt;
+                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;SEND A TEXT&lt;/center&gt;
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
               &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
                 &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
               &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9678;&lt;/span&gt; Book 15 Min
+                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
               &lt;/a&gt;
               &lt;!--&lt;![endif]--&gt;
 
               &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div style=&quot;margin-top: 12px;&quot;&gt;
+              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
               &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality &amp;amp; verification&lt;/span&gt;&lt;/summary&gt;
+                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
                 &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
@@ -376,13 +440,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  &lt;/div&gt;
-
-                  &lt;div style=&quot;border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;&quot;&gt;
-                    &lt;span class=&quot;t-cyan&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;&quot;&gt;S/MIME SHA&amp;#8209;256&lt;/span&gt;
-                    &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;&quot;&gt;
-                      &amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000 &amp;#183; &lt;span style=&quot;font-style: italic;&quot;&gt;set your real thumbprint &amp;#8212; README &amp;#167;4&lt;/span&gt;
-                    &lt;/span&gt;
                   &lt;/div&gt;
 
                 &lt;/div&gt;
@@ -475,6 +532,70 @@
         48% { text-shadow: none; transform: none; }
         72% { text-shadow: 1px 0 #a855f7, -1px 0 #06b6d4; transform: translateX(1px); }
       }
+
+    /* ---------------------------------------------------------------
+       1b. BOOT SEQUENCE, CARET, SCANLINES, TYPEWRITER
+           All of it lives inside the reduced-motion gate above, which
+           matters for more than politeness: the boot keyframes are what
+           set the starting opacity. No animation, no hidden elements -
+           a client that drops the styling shows a finished card, and a
+           reader who asked for less motion sees one too.
+       --------------------------------------------------------------- */
+
+      /* Elements assemble top-left to bottom-right, roughly the order
+         you would read them. */
+      @keyframes bootIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to   { opacity: 1; transform: none; }
+      }
+      .boot { animation: bootIn 0.42s cubic-bezier(0.22,0.68,0.3,1) both; }
+      .boot-1 { animation-delay: 0.06s; }
+      .boot-2 { animation-delay: 0.16s; }
+      .boot-4 { animation-delay: 0.52s; }
+      .boot-5 { animation-delay: 0.62s; }
+      .boot-6 { animation-delay: 0.72s; }
+      .boot-7 { animation-delay: 0.79s; }
+      .boot-8 { animation-delay: 0.88s; }
+
+      /* The job title types itself in. max-width rather than width, so the
+         element still sizes to its own content and the end frame cannot
+         clip or stretch the text. */
+      .type-line {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: bottom;
+        border-right: 1px solid #a855f7;
+        animation: typeLine 1.05s steps(34, end) 0.26s both,
+                   caretBlink 0.9s steps(1, end) 1.31s 3 forwards;
+      }
+      @keyframes typeLine {
+        from { max-width: 0; }
+        to   { max-width: 260px; }
+      }
+      @keyframes caretBlink {
+        0%, 49%   { border-right-color: #a855f7; }
+        50%, 100% { border-right-color: transparent; }
+      }
+
+      /* Terminal caret in the header strip. */
+      .term-caret { animation: caretPulse 1.1s steps(1, end) infinite; }
+      @keyframes caretPulse { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      /* CRT scanlines, drifting one line-pair every eight seconds. Slow
+         enough to read as texture rather than movement. */
+      .sig-card {
+        background-image:
+          repeating-linear-gradient(to bottom,
+            rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px,
+            transparent 1px, transparent 3px),
+          radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%) !important;
+        animation: scanDrift 8s linear infinite;
+      }
+      @keyframes scanDrift {
+        from { background-position: 0 0, 0 0; }
+        to   { background-position: 0 3px, 0 0; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -591,7 +712,7 @@
   &lt;![endif]--&gt;
 
   &lt;!-- ============================ CARD ============================ --&gt;
-  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep&quot;
+  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep sig-card&quot;
          style=&quot;width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);&quot;&gt;
 
     &lt;!-- ---------- TRUST STRIP ---------- --&gt;
@@ -602,7 +723,7 @@
           &lt;tr&gt;
             &lt;td align=&quot;left&quot; class=&quot;t-cyan&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
-              &lt;span style=&quot;color: #10b981;&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9679;&lt;/span&gt; S/MIME SIGNED &amp;#183; DMARC ENFORCED
+              jeff@mahout:~$&lt;span class=&quot;term-caret&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9608;&lt;/span&gt;
             &lt;/td&gt;
             &lt;td align=&quot;right&quot; class=&quot;t-dim&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
@@ -622,7 +743,7 @@
             &lt;!-- ===== BRAND ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;228&quot; class=&quot;col-stack col-brand&quot;
                 style=&quot;width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;&quot;&gt;
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-1&quot;&gt;
                 &lt;tr&gt;
                   &lt;td valign=&quot;middle&quot; style=&quot;padding-right: 11px;&quot;&gt;
                     &lt;!--[if mso]&gt;
@@ -654,12 +775,12 @@
                 style=&quot;width: 212px; padding-left: 16px; padding-right: 12px;&quot;
                 itemscope itemtype=&quot;https://schema.org/Person&quot;&gt;
 
-              &lt;div class=&quot;sig-name t-hi&quot; itemprop=&quot;name&quot;
+              &lt;div class=&quot;sig-name t-hi boot boot-2&quot; itemprop=&quot;name&quot;
                    style=&quot;font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;&quot;&gt;
                 Jeff Keller
               &lt;/div&gt;
 
-              &lt;div itemprop=&quot;jobTitle&quot;
+              &lt;div class=&quot;type-line&quot; itemprop=&quot;jobTitle&quot;
                    style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;&quot;&gt;
                 IT ADMINISTRATOR &amp;#47;&amp;#47; INFRASTRUCTURE
               &lt;/div&gt;
@@ -669,7 +790,7 @@
                 &lt;span itemprop=&quot;url&quot;&gt;https://www.mahoutcomputer.com&lt;/span&gt;
               &lt;/div&gt;
 
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin-top: 9px;&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-4&quot; style=&quot;margin-top: 9px;&quot;&gt;
                 &lt;tr&gt;
                   &lt;td class=&quot;t-cyan&quot; width=&quot;44&quot; style=&quot;width: 44px; color: #06b6d4; font-weight: 700; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;MOBILE&lt;/td&gt;
                   &lt;td style=&quot;mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;
@@ -697,12 +818,12 @@
             &lt;!-- ===== SCAN-TO-SAVE ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;112&quot; align=&quot;center&quot; class=&quot;col-stack col-qr&quot;
                 style=&quot;width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;&quot;&gt;
-              &lt;a href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
+              &lt;a class=&quot;boot boot-5&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
                 &lt;img class=&quot;qr-tile&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUGCA/i6PCaUY5zAAABD0lEQVR42u2Z2w7DIAxDrf3/P3sXiJNOk/q+A1VbFPGCRWwnyHdDZwV7hdb4/N+R18xK1A/djX9aoQLtM5EXLh5RIB7ShqLORZ0QNB7eiPjgsXbeRGKj8fDef6XM/lD5Q4Mz+sHqy1TfcGvHiPxRUDSTRICJ+WI1AEN0Fy5EPDZnWP3mS9SXtusaWiMqf6TUaZu6TAiVP0pbHCsC5g/726NWCmHruaSLh/+QwfwxShlZaP6oRpA7FkywfFqIJGkiNEQ+Vautp9wy+UODR5MopTPc+rYaQZoTev/j0gmx4f11V6mrRND95EEmkRgwHjFmcezo+5fkijxUF34/t29f+siQ9eWiLeb603O/f1b8Hk+PlybGUVRt8QAAAABJRU5ErkJggg==&quot;
                      width=&quot;88&quot; height=&quot;88&quot; alt=&quot;QR code: scan to save Jeff Keller&#x27;s contact card&quot;
                      style=&quot;display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;&quot; /&gt;
               &lt;/a&gt;
-              &lt;div class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
+              &lt;div class=&quot;t-dim boot boot-5&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
                 Scan &amp;#8594; Save Contact
               &lt;/div&gt;
             &lt;/td&gt;
@@ -723,28 +844,28 @@
                 &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;ADD TO CONTACTS&lt;/center&gt;
               &lt;/v:roundrect&gt;&amp;nbsp;
               &lt;v:roundrect xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:w=&quot;urn:schemas-microsoft-com:office:word&quot;
-                           href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; style=&quot;height:30px;v-text-anchor:middle;width:130px;&quot;
+                           href=&quot;sms:+17163200004&quot; style=&quot;height:30px;v-text-anchor:middle;width:132px;&quot;
                            arcsize=&quot;20%&quot; strokecolor=&quot;#1e293b&quot; fillcolor=&quot;#0b1120&quot;&gt;
                 &lt;w:anchorlock/&gt;
-                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;BOOK 15 MIN&lt;/center&gt;
+                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;SEND A TEXT&lt;/center&gt;
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
               &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
                 &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
               &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9678;&lt;/span&gt; Book 15 Min
+                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
               &lt;/a&gt;
               &lt;!--&lt;![endif]--&gt;
 
               &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div style=&quot;margin-top: 12px;&quot;&gt;
+              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
               &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality &amp;amp; verification&lt;/span&gt;&lt;/summary&gt;
+                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
                 &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
@@ -754,13 +875,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  &lt;/div&gt;
-
-                  &lt;div style=&quot;border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;&quot;&gt;
-                    &lt;span class=&quot;t-cyan&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;&quot;&gt;S/MIME SHA&amp;#8209;256&lt;/span&gt;
-                    &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;&quot;&gt;
-                      &amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000 &amp;#183; &lt;span style=&quot;font-style: italic;&quot;&gt;set your real thumbprint &amp;#8212; README &amp;#167;4&lt;/span&gt;
-                    &lt;/span&gt;
                   &lt;/div&gt;
 
                 &lt;/div&gt;
@@ -817,7 +931,7 @@
   &lt;![endif]--&gt;
 
   &lt;!-- ============================ CARD ============================ --&gt;
-  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep&quot;
+  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep sig-card&quot;
          style=&quot;width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);&quot;&gt;
 
     &lt;!-- ---------- TRUST STRIP ---------- --&gt;
@@ -828,7 +942,7 @@
           &lt;tr&gt;
             &lt;td align=&quot;left&quot; class=&quot;t-cyan&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
-              &lt;span style=&quot;color: #10b981;&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9679;&lt;/span&gt; S/MIME SIGNED &amp;#183; DMARC ENFORCED
+              jeff@mahout:~$&lt;span class=&quot;term-caret&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9608;&lt;/span&gt;
             &lt;/td&gt;
             &lt;td align=&quot;right&quot; class=&quot;t-dim&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
@@ -848,7 +962,7 @@
             &lt;!-- ===== BRAND ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;228&quot; class=&quot;col-stack col-brand&quot;
                 style=&quot;width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;&quot;&gt;
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-1&quot;&gt;
                 &lt;tr&gt;
                   &lt;td valign=&quot;middle&quot; style=&quot;padding-right: 11px;&quot;&gt;
                     &lt;!--[if mso]&gt;
@@ -880,12 +994,12 @@
                 style=&quot;width: 212px; padding-left: 16px; padding-right: 12px;&quot;
                 itemscope itemtype=&quot;https://schema.org/Person&quot;&gt;
 
-              &lt;div class=&quot;sig-name t-hi&quot; itemprop=&quot;name&quot;
+              &lt;div class=&quot;sig-name t-hi boot boot-2&quot; itemprop=&quot;name&quot;
                    style=&quot;font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;&quot;&gt;
                 Jeff Keller
               &lt;/div&gt;
 
-              &lt;div itemprop=&quot;jobTitle&quot;
+              &lt;div class=&quot;type-line&quot; itemprop=&quot;jobTitle&quot;
                    style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;&quot;&gt;
                 IT ADMINISTRATOR &amp;#47;&amp;#47; INFRASTRUCTURE
               &lt;/div&gt;
@@ -895,7 +1009,7 @@
                 &lt;span itemprop=&quot;url&quot;&gt;https://www.mahoutcomputer.com&lt;/span&gt;
               &lt;/div&gt;
 
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin-top: 9px;&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-4&quot; style=&quot;margin-top: 9px;&quot;&gt;
                 &lt;tr&gt;
                   &lt;td class=&quot;t-cyan&quot; width=&quot;44&quot; style=&quot;width: 44px; color: #06b6d4; font-weight: 700; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;MOBILE&lt;/td&gt;
                   &lt;td style=&quot;mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;
@@ -923,12 +1037,12 @@
             &lt;!-- ===== SCAN-TO-SAVE ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;112&quot; align=&quot;center&quot; class=&quot;col-stack col-qr&quot;
                 style=&quot;width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;&quot;&gt;
-              &lt;a href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
+              &lt;a class=&quot;boot boot-5&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
                 &lt;img class=&quot;qr-tile&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUGCA/i6PCaUY5zAAABD0lEQVR42u2Z2w7DIAxDrf3/P3sXiJNOk/q+A1VbFPGCRWwnyHdDZwV7hdb4/N+R18xK1A/djX9aoQLtM5EXLh5RIB7ShqLORZ0QNB7eiPjgsXbeRGKj8fDef6XM/lD5Q4Mz+sHqy1TfcGvHiPxRUDSTRICJ+WI1AEN0Fy5EPDZnWP3mS9SXtusaWiMqf6TUaZu6TAiVP0pbHCsC5g/726NWCmHruaSLh/+QwfwxShlZaP6oRpA7FkywfFqIJGkiNEQ+Vautp9wy+UODR5MopTPc+rYaQZoTev/j0gmx4f11V6mrRND95EEmkRgwHjFmcezo+5fkijxUF34/t29f+siQ9eWiLeb603O/f1b8Hk+PlybGUVRt8QAAAABJRU5ErkJggg==&quot;
                      width=&quot;88&quot; height=&quot;88&quot; alt=&quot;QR code: scan to save Jeff Keller&#x27;s contact card&quot;
                      style=&quot;display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;&quot; /&gt;
               &lt;/a&gt;
-              &lt;div class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
+              &lt;div class=&quot;t-dim boot boot-5&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
                 Scan &amp;#8594; Save Contact
               &lt;/div&gt;
             &lt;/td&gt;
@@ -949,28 +1063,28 @@
                 &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;ADD TO CONTACTS&lt;/center&gt;
               &lt;/v:roundrect&gt;&amp;nbsp;
               &lt;v:roundrect xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:w=&quot;urn:schemas-microsoft-com:office:word&quot;
-                           href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; style=&quot;height:30px;v-text-anchor:middle;width:130px;&quot;
+                           href=&quot;sms:+17163200004&quot; style=&quot;height:30px;v-text-anchor:middle;width:132px;&quot;
                            arcsize=&quot;20%&quot; strokecolor=&quot;#1e293b&quot; fillcolor=&quot;#0b1120&quot;&gt;
                 &lt;w:anchorlock/&gt;
-                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;BOOK 15 MIN&lt;/center&gt;
+                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;SEND A TEXT&lt;/center&gt;
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
               &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
                 &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
               &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9678;&lt;/span&gt; Book 15 Min
+                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
               &lt;/a&gt;
               &lt;!--&lt;![endif]--&gt;
 
               &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div style=&quot;margin-top: 12px;&quot;&gt;
+              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
               
-                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality &amp;amp; verification&lt;/span&gt;
+                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
                 &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
@@ -980,13 +1094,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  &lt;/div&gt;
-
-                  &lt;div style=&quot;border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;&quot;&gt;
-                    &lt;span class=&quot;t-cyan&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;&quot;&gt;S/MIME SHA&amp;#8209;256&lt;/span&gt;
-                    &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;&quot;&gt;
-                      &amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000 &amp;#183; &lt;span style=&quot;font-style: italic;&quot;&gt;set your real thumbprint &amp;#8212; README &amp;#167;4&lt;/span&gt;
-                    &lt;/span&gt;
                   &lt;/div&gt;
 
                 &lt;/div&gt;
@@ -1043,7 +1150,7 @@
   
 
   &lt;!-- ============================ CARD ============================ --&gt;
-  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep&quot;
+  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep sig-card&quot;
          style=&quot;width: 100%; max-width: 600px; background-color: #06080f;  0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7;  &quot;&gt;
 
     &lt;!-- ---------- TRUST STRIP ---------- --&gt;
@@ -1054,7 +1161,7 @@
           &lt;tr&gt;
             &lt;td align=&quot;left&quot; class=&quot;t-cyan&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
-              &lt;span style=&quot;color: #10b981;&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9679;&lt;/span&gt; S/MIME SIGNED &amp;#183; DMARC ENFORCED
+              jeff@mahout:~$&lt;span class=&quot;term-caret&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9608;&lt;/span&gt;
             &lt;/td&gt;
             &lt;td align=&quot;right&quot; class=&quot;t-dim&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
@@ -1074,7 +1181,7 @@
             &lt;!-- ===== BRAND ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;228&quot; class=&quot;col-stack col-brand&quot;
                 style=&quot;width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;&quot;&gt;
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-1&quot;&gt;
                 &lt;tr&gt;
                   &lt;td valign=&quot;middle&quot; style=&quot;padding-right: 11px;&quot;&gt;
                     
@@ -1100,12 +1207,12 @@
                 style=&quot;width: 212px; padding-left: 16px; padding-right: 12px;&quot;
                 itemscope itemtype=&quot;https://schema.org/Person&quot;&gt;
 
-              &lt;div class=&quot;sig-name t-hi&quot; itemprop=&quot;name&quot;
+              &lt;div class=&quot;sig-name t-hi boot boot-2&quot; itemprop=&quot;name&quot;
                    style=&quot;font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;&quot;&gt;
                 Jeff Keller
               &lt;/div&gt;
 
-              &lt;div itemprop=&quot;jobTitle&quot;
+              &lt;div class=&quot;type-line&quot; itemprop=&quot;jobTitle&quot;
                    style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;&quot;&gt;
                 IT ADMINISTRATOR &amp;#47;&amp;#47; INFRASTRUCTURE
               &lt;/div&gt;
@@ -1115,7 +1222,7 @@
                 &lt;span itemprop=&quot;url&quot;&gt;https://www.mahoutcomputer.com&lt;/span&gt;
               &lt;/div&gt;
 
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin-top: 9px;&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-4&quot; style=&quot;margin-top: 9px;&quot;&gt;
                 &lt;tr&gt;
                   &lt;td class=&quot;t-cyan&quot; width=&quot;44&quot; style=&quot;width: 44px; color: #06b6d4; font-weight: 700; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;MOBILE&lt;/td&gt;
                   &lt;td style=&quot;mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;
@@ -1143,12 +1250,12 @@
             &lt;!-- ===== SCAN-TO-SAVE ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;112&quot; align=&quot;center&quot; class=&quot;col-stack col-qr&quot;
                 style=&quot;width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;&quot;&gt;
-              &lt;a href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
+              &lt;a class=&quot;boot boot-5&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
                 &lt;img class=&quot;qr-tile&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUGCA/i6PCaUY5zAAABD0lEQVR42u2Z2w7DIAxDrf3/P3sXiJNOk/q+A1VbFPGCRWwnyHdDZwV7hdb4/N+R18xK1A/djX9aoQLtM5EXLh5RIB7ShqLORZ0QNB7eiPjgsXbeRGKj8fDef6XM/lD5Q4Mz+sHqy1TfcGvHiPxRUDSTRICJ+WI1AEN0Fy5EPDZnWP3mS9SXtusaWiMqf6TUaZu6TAiVP0pbHCsC5g/726NWCmHruaSLh/+QwfwxShlZaP6oRpA7FkywfFqIJGkiNEQ+Vautp9wy+UODR5MopTPc+rYaQZoTev/j0gmx4f11V6mrRND95EEmkRgwHjFmcezo+5fkijxUF34/t29f+siQ9eWiLeb603O/f1b8Hk+PlybGUVRt8QAAAABJRU5ErkJggg==&quot;
                      width=&quot;88&quot; height=&quot;88&quot; alt=&quot;QR code: scan to save Jeff Keller&#x27;s contact card&quot;
                      style=&quot;display: block; width: 88px; height: 88px; margin: 0 auto; border: 0;  background-color: #e2e8f0;&quot; /&gt;
               &lt;/a&gt;
-              &lt;div class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
+              &lt;div class=&quot;t-dim boot boot-5&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
                 Scan &amp;#8594; Save Contact
               &lt;/div&gt;
             &lt;/td&gt;
@@ -1169,19 +1276,19 @@
                 &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;ADD TO CONTACTS&lt;/center&gt;
               &lt;/v:roundrect&gt;&amp;nbsp;
               &lt;v:roundrect xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:w=&quot;urn:schemas-microsoft-com:office:word&quot;
-                           href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; style=&quot;height:30px;v-text-anchor:middle;width:130px;&quot;
+                           href=&quot;sms:+17163200004&quot; style=&quot;height:30px;v-text-anchor:middle;width:132px;&quot;
                            arcsize=&quot;20%&quot; strokecolor=&quot;#1e293b&quot; fillcolor=&quot;#0b1120&quot;&gt;
                 &lt;w:anchorlock/&gt;
-                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;BOOK 15 MIN&lt;/center&gt;
+                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;SEND A TEXT&lt;/center&gt;
               &lt;/v:roundrect&gt;
               
 
               
 
               &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div style=&quot;margin-top: 12px;&quot;&gt;
+              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
               
-                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality &amp;amp; verification&lt;/span&gt;
+                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
                 &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b;  padding: 11px 13px; margin-top: 7px;&quot;&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
@@ -1191,13 +1298,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  &lt;/div&gt;
-
-                  &lt;div style=&quot;border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;&quot;&gt;
-                    &lt;span class=&quot;t-cyan&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;&quot;&gt;S/MIME SHA&amp;#8209;256&lt;/span&gt;
-                    &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;&quot;&gt;
-                      &amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000 &amp;#183; &lt;span style=&quot;font-style: italic;&quot;&gt;set your real thumbprint &amp;#8212; README &amp;#167;4&lt;/span&gt;
-                    &lt;/span&gt;
                   &lt;/div&gt;
 
                 &lt;/div&gt;
@@ -1290,6 +1390,70 @@
         48% { text-shadow: none; transform: none; }
         72% { text-shadow: 1px 0 #a855f7, -1px 0 #06b6d4; transform: translateX(1px); }
       }
+
+    /* ---------------------------------------------------------------
+       1b. BOOT SEQUENCE, CARET, SCANLINES, TYPEWRITER
+           All of it lives inside the reduced-motion gate above, which
+           matters for more than politeness: the boot keyframes are what
+           set the starting opacity. No animation, no hidden elements -
+           a client that drops the styling shows a finished card, and a
+           reader who asked for less motion sees one too.
+       --------------------------------------------------------------- */
+
+      /* Elements assemble top-left to bottom-right, roughly the order
+         you would read them. */
+      @keyframes bootIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to   { opacity: 1; transform: none; }
+      }
+      .boot { animation: bootIn 0.42s cubic-bezier(0.22,0.68,0.3,1) both; }
+      .boot-1 { animation-delay: 0.06s; }
+      .boot-2 { animation-delay: 0.16s; }
+      .boot-4 { animation-delay: 0.52s; }
+      .boot-5 { animation-delay: 0.62s; }
+      .boot-6 { animation-delay: 0.72s; }
+      .boot-7 { animation-delay: 0.79s; }
+      .boot-8 { animation-delay: 0.88s; }
+
+      /* The job title types itself in. max-width rather than width, so the
+         element still sizes to its own content and the end frame cannot
+         clip or stretch the text. */
+      .type-line {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: bottom;
+        border-right: 1px solid #a855f7;
+        animation: typeLine 1.05s steps(34, end) 0.26s both,
+                   caretBlink 0.9s steps(1, end) 1.31s 3 forwards;
+      }
+      @keyframes typeLine {
+        from { max-width: 0; }
+        to   { max-width: 260px; }
+      }
+      @keyframes caretBlink {
+        0%, 49%   { border-right-color: #a855f7; }
+        50%, 100% { border-right-color: transparent; }
+      }
+
+      /* Terminal caret in the header strip. */
+      .term-caret { animation: caretPulse 1.1s steps(1, end) infinite; }
+      @keyframes caretPulse { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      /* CRT scanlines, drifting one line-pair every eight seconds. Slow
+         enough to read as texture rather than movement. */
+      .sig-card {
+        background-image:
+          repeating-linear-gradient(to bottom,
+            rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px,
+            transparent 1px, transparent 3px),
+          radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%) !important;
+        animation: scanDrift 8s linear infinite;
+      }
+      @keyframes scanDrift {
+        from { background-position: 0 0, 0 0; }
+        to   { background-position: 0 3px, 0 0; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -1406,7 +1570,7 @@
   &lt;![endif]--&gt;
 
   &lt;!-- ============================ CARD ============================ --&gt;
-  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep&quot;
+  &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#06080f&quot; class=&quot;bg-deep sig-card&quot;
          style=&quot;width: 100%; max-width: 600px; background-color: #06080f; background-image: radial-gradient(circle at 100% 0%, rgba(6,182,212,0.13) 0%, transparent 62%); border: 1px solid #1e293b; border-bottom: 3px solid #0284c7; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.55);&quot;&gt;
 
     &lt;!-- ---------- TRUST STRIP ---------- --&gt;
@@ -1417,7 +1581,7 @@
           &lt;tr&gt;
             &lt;td align=&quot;left&quot; class=&quot;t-cyan&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
-              &lt;span style=&quot;color: #10b981;&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9679;&lt;/span&gt; S/MIME SIGNED &amp;#183; DMARC ENFORCED
+              jeff@mahout:~$&lt;span class=&quot;term-caret&quot; aria-hidden=&quot;true&quot;&gt;&amp;#9608;&lt;/span&gt;
             &lt;/td&gt;
             &lt;td align=&quot;right&quot; class=&quot;t-dim&quot;
                 style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #8695a8; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 13px;&quot;&gt;
@@ -1437,7 +1601,7 @@
             &lt;!-- ===== BRAND ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;228&quot; class=&quot;col-stack col-brand&quot;
                 style=&quot;width: 228px; padding-right: 16px; border-right: 1px solid #1e293b;&quot;&gt;
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-1&quot;&gt;
                 &lt;tr&gt;
                   &lt;td valign=&quot;middle&quot; style=&quot;padding-right: 11px;&quot;&gt;
                     &lt;!--[if mso]&gt;
@@ -1469,12 +1633,12 @@
                 style=&quot;width: 212px; padding-left: 16px; padding-right: 12px;&quot;
                 itemscope itemtype=&quot;https://schema.org/Person&quot;&gt;
 
-              &lt;div class=&quot;sig-name t-hi&quot; itemprop=&quot;name&quot;
+              &lt;div class=&quot;sig-name t-hi boot boot-2&quot; itemprop=&quot;name&quot;
                    style=&quot;font-size: 21px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px; mso-line-height-rule: exactly; line-height: 24px;&quot;&gt;
                 Jeff Keller
               &lt;/div&gt;
 
-              &lt;div itemprop=&quot;jobTitle&quot;
+              &lt;div class=&quot;type-line&quot; itemprop=&quot;jobTitle&quot;
                    style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; color: #a855f7; font-weight: 700; letter-spacing: 0.6px; padding-top: 3px; mso-line-height-rule: exactly; line-height: 12px;&quot;&gt;
                 IT ADMINISTRATOR &amp;#47;&amp;#47; INFRASTRUCTURE
               &lt;/div&gt;
@@ -1484,7 +1648,7 @@
                 &lt;span itemprop=&quot;url&quot;&gt;https://www.mahoutcomputer.com&lt;/span&gt;
               &lt;/div&gt;
 
-              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;margin-top: 9px;&quot;&gt;
+              &lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; class=&quot;boot boot-4&quot; style=&quot;margin-top: 9px;&quot;&gt;
                 &lt;tr&gt;
                   &lt;td class=&quot;t-cyan&quot; width=&quot;44&quot; style=&quot;width: 44px; color: #06b6d4; font-weight: 700; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8.5px; letter-spacing: 0.4px; mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;MOBILE&lt;/td&gt;
                   &lt;td style=&quot;mso-line-height-rule: exactly; line-height: 19px;&quot;&gt;
@@ -1512,12 +1676,12 @@
             &lt;!-- ===== SCAN-TO-SAVE ===== --&gt;
             &lt;td valign=&quot;middle&quot; width=&quot;112&quot; align=&quot;center&quot; class=&quot;col-stack col-qr&quot;
                 style=&quot;width: 112px; padding-left: 12px; border-left: 1px solid #1e293b;&quot;&gt;
-              &lt;a href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
+              &lt;a class=&quot;boot boot-5&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;text-decoration: none;&quot;&gt;
                 &lt;img class=&quot;qr-tile&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUGCA/i6PCaUY5zAAABD0lEQVR42u2Z2w7DIAxDrf3/P3sXiJNOk/q+A1VbFPGCRWwnyHdDZwV7hdb4/N+R18xK1A/djX9aoQLtM5EXLh5RIB7ShqLORZ0QNB7eiPjgsXbeRGKj8fDef6XM/lD5Q4Mz+sHqy1TfcGvHiPxRUDSTRICJ+WI1AEN0Fy5EPDZnWP3mS9SXtusaWiMqf6TUaZu6TAiVP0pbHCsC5g/726NWCmHruaSLh/+QwfwxShlZaP6oRpA7FkywfFqIJGkiNEQ+Vautp9wy+UODR5MopTPc+rYaQZoTev/j0gmx4f11V6mrRND95EEmkRgwHjFmcezo+5fkijxUF34/t29f+siQ9eWiLeb603O/f1b8Hk+PlybGUVRt8QAAAABJRU5ErkJggg==&quot;
                      width=&quot;88&quot; height=&quot;88&quot; alt=&quot;QR code: scan to save Jeff Keller&#x27;s contact card&quot;
                      style=&quot;display: block; width: 88px; height: 88px; margin: 0 auto; border: 0; border-radius: 6px; background-color: #e2e8f0;&quot; /&gt;
               &lt;/a&gt;
-              &lt;div class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
+              &lt;div class=&quot;t-dim boot boot-5&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 7.5px; font-weight: 700; color: #8695a8; letter-spacing: 0.7px; text-transform: uppercase; padding-top: 6px; mso-line-height-rule: exactly; line-height: 11px;&quot;&gt;
                 Scan &amp;#8594; Save Contact
               &lt;/div&gt;
             &lt;/td&gt;
@@ -1538,28 +1702,28 @@
                 &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;ADD TO CONTACTS&lt;/center&gt;
               &lt;/v:roundrect&gt;&amp;nbsp;
               &lt;v:roundrect xmlns:v=&quot;urn:schemas-microsoft-com:vml&quot; xmlns:w=&quot;urn:schemas-microsoft-com:office:word&quot;
-                           href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; style=&quot;height:30px;v-text-anchor:middle;width:130px;&quot;
+                           href=&quot;sms:+17163200004&quot; style=&quot;height:30px;v-text-anchor:middle;width:132px;&quot;
                            arcsize=&quot;20%&quot; strokecolor=&quot;#1e293b&quot; fillcolor=&quot;#0b1120&quot;&gt;
                 &lt;w:anchorlock/&gt;
-                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;BOOK 15 MIN&lt;/center&gt;
+                &lt;center style=&quot;color:#cbd5e1;font-family:Consolas,monospace;font-size:9.5px;font-weight:bold;&quot;&gt;SEND A TEXT&lt;/center&gt;
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
               &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
                 &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
               &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid&quot; href=&quot;https://cal.mahoutcomputer.com/jeff/15min&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
                  style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9678;&lt;/span&gt; Book 15 Min
+                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
               &lt;/a&gt;
               &lt;!--&lt;![endif]--&gt;
 
               &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div style=&quot;margin-top: 12px;&quot;&gt;
+              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
               &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality &amp;amp; verification&lt;/span&gt;&lt;/summary&gt;
+                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
                 &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
@@ -1569,13 +1733,6 @@
                     E-mail transmission cannot be guaranteed secure or error-free, as messages may be
                     intercepted, corrupted, lost, delayed, arrive incomplete or contain viruses. We
                     accept no liability for errors or omissions arising from transmission.
-                  &lt;/div&gt;
-
-                  &lt;div style=&quot;border-top: 1px dashed #1e293b; margin-top: 9px; padding-top: 8px;&quot;&gt;
-                    &lt;span class=&quot;t-cyan&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; font-weight: 800; color: #06b6d4; letter-spacing: 0.6px;&quot;&gt;S/MIME SHA&amp;#8209;256&lt;/span&gt;
-                    &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 8px; color: #8695a8; letter-spacing: 0.5px;&quot;&gt;
-                      &amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000&amp;nbsp;0000 &amp;#183; &lt;span style=&quot;font-style: italic;&quot;&gt;set your real thumbprint &amp;#8212; README &amp;#167;4&lt;/span&gt;
-                    &lt;/span&gt;
                   &lt;/div&gt;
 
                 &lt;/div&gt;

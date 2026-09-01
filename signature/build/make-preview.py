@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _FULL_RAW = (ROOT / "mahout-signature.html").read_text(encoding="utf-8")
 REPLY = (ROOT / "mahout-signature-reply.html").read_text(encoding="utf-8")
 
-LOCAL_IMG = re.compile(r'src="https://[^"]*/(qr-url\.png|mark-gyro\.png)"')
+LOCAL_IMG = re.compile(r'src="https://[^"]*/(qr-url\.png|qr-mecard\.png|mark-gyro\.png)"')
 STYLE_BLOCK = re.compile(r"^\s*<style>.*?^\s*</style>", re.DOTALL | re.MULTILINE)
 DETAILS_TAGS = re.compile(r"</?(?:details|summary)\b[^>]*>")
 

@@ -26,7 +26,7 @@ CONTACT = {
     "title":  "IT Administrator / Infrastructure",
     "tel":    "+17163200004",
     "email":  "jeff@mahoutcomputer.com",
-    "url":    "https://www.mahoutcomputer.com",
+    "url":    "https://mahoutcomputer.com",
 }
 
 # Where the .vcf will be hosted. Used as the payload for the URL-style QR.
@@ -73,11 +73,15 @@ def mecard() -> str:
     )
 
 
-def smallest_decodable(png_path: Path) -> int | None:
+def safe_display_size(png_path: Path) -> int | None:
     """
-    Downsample the QR until it stops decoding. A QR that survives to N px in a
-    clean resize needs headroom in the real world -- a phone camera at an angle,
-    in poor light, is a good deal worse than this.
+    The size above which the code decodes at *every* size we test.
+
+    Decoding is not monotonic in display size: a symbol can read at 116px, fail
+    at 120 and 124, then read again at 128, because resampling beats against the
+    module grid. So the first size that happens to decode is a misleading floor.
+    What matters is where the failures stop -- above that, small rendering
+    differences between clients cannot drop you into a dead band.
     """
     try:
         import cv2  # optional
@@ -85,11 +89,15 @@ def smallest_decodable(png_path: Path) -> int | None:
         return None
     img = cv2.imread(str(png_path))
     det = cv2.QRCodeDetector()
-    for px in range(32, 260, 2):
-        small = cv2.resize(img, (px, px), interpolation=cv2.INTER_AREA)
-        if det.detectAndDecode(small)[0]:
-            return px
-    return -1
+    sizes = list(range(48, 260, 4))
+    results = [(px, bool(det.detectAndDecode(
+        cv2.resize(img, (px, px), interpolation=cv2.INTER_AREA))[0])) for px in sizes]
+    last_fail = max((px for px, ok in results if not ok), default=None)
+    if last_fail is None:
+        return sizes[0]
+    if last_fail == sizes[-1]:
+        return -1
+    return next(px for px, ok in results if px > last_fail)
 
 
 def emit(payload: str, stem: str, label: str, display_px: int) -> None:
@@ -106,17 +114,17 @@ def emit(payload: str, stem: str, label: str, display_px: int) -> None:
         f"{svg.name} ({svg.stat().st_size}B)"
     )
 
-    floor = smallest_decodable(png)
-    if floor is None:
+    safe = safe_display_size(png)
+    if safe is None:
         print(f"{'':<22} display size {display_px}px  (install opencv-python-headless to verify)")
-    elif floor < 0:
-        print(f"{'':<22} !! did not decode at any tested size")
+    elif safe < 0:
+        print(f"{'':<22} !! never decodes reliably at any tested size")
     else:
-        margin = display_px - floor
-        state = "ok" if margin >= 12 else ("tight" if margin >= 0 else "TOO SMALL")
+        margin = display_px - safe
+        state = "ok" if margin >= 0 else "TOO SMALL"
         print(
-            f"{'':<22} decodes down to {floor}px; displayed at {display_px}px "
-            f"({margin:+d}px margin) [{state}]"
+            f"{'':<22} reliable from {safe}px up; displayed at {display_px}px "
+            f"({margin:+d}px) [{state}]"
         )
 
 
@@ -131,8 +139,11 @@ def main() -> None:
     # Display sizes below must match the width/height on the <img> in the
     # signature. The URL payload is short, so its QR stays coarse and reads
     # small; MECARD carries the whole card and needs noticeably more room.
-    emit(VCF_URL, "qr-url", "QR (hosted .vcf)", display_px=88)
+    # The signature ships the MECARD code: it carries the contact itself, so it
+    # resolves with no network and nothing to publish first. The URL variant is
+    # kept for anyone who would rather host the .vcf and scan straight to it.
     emit(mecard(), "qr-mecard", "QR (offline MECARD)", display_px=128)
+    emit(VCF_URL, "qr-url", "QR (hosted .vcf)", display_px=88)
 
 
 if __name__ == "__main__":

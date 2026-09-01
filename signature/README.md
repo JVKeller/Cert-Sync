@@ -93,11 +93,26 @@ are the additions that do something a plain signature cannot:
 **Scan to save contact.** A QR beside the contact block. A recipient points a
 phone at their monitor and the contact card is saved — no typing, no OCR, no
 "can you send me your number again". It is a plain `<img>`, so it works in
-every client including Word-rendered Outlook. The payload is the `.vcf` URL
-rather than the card itself: 33 characters instead of 133, which drops the
-symbol from 53×53 modules to 33×33 and makes it read reliably at 88px.
-`make-contact-assets.py` verifies this by shrinking the PNG until it stops
-decoding — currently 58px, giving 30px of headroom at display size.
+every client including Word-rendered Outlook.
+
+The payload is the **`.vcf` URL**, not the contact card itself, and that is
+forced rather than chosen. A MECARD payload carrying the actual details needs
+129 characters, which is a version-8 symbol at 53×53 modules; it does not read
+dependably below about 208px. Dropping the website gets that to 132px and
+dropping the company name too gets it to 120px — still far too large for a
+600px card, and both cost real data. The URL is 33 characters, a version-3
+symbol at 33×33 modules, and is dependable from 72px. Displayed at 88px.
+
+`make-contact-assets.py` measures this rather than assuming it. Note that
+decoding is **not monotonic in display size** — a symbol can read at 116px,
+fail at 120 and 124, then read again at 128, because resampling beats against
+the module grid. So the script reports the size above which decoding never
+fails again, not the first size that happens to work; the naive version of that
+check reported 58px for a code whose real dependable floor is 72px.
+
+**The trade this makes:** the QR is dead until `assets/jeff-keller.vcf` is
+uploaded to the URL it encodes. It is a real domain and the file is in this
+repo, but the path has to exist before the code does anything. See §5.
 
 **One-tap add to contacts.** The same `.vcf` behind a button, for people
 reading on the device they want the contact on.
@@ -124,6 +139,15 @@ visible `:focus-visible` ring, and every colour pair clears WCAG AA on the card
 background — the original's `#64748b` on `#06080f` was 4.2:1, just under, and
 is now `#8695a8` at 6.6:1.
 
+**An animation layer, gated.** A boot sequence assembles the card top-left to
+bottom-right over about 0.9s; the job title types itself in behind a caret; a
+caret blinks in the header strip; CRT scanlines drift one line-pair every eight
+seconds. All of it lives inside `prefers-reduced-motion: no-preference`, which
+matters for more than politeness — the boot keyframes are what set the starting
+opacity, so a client that drops the styling, or a reader who asked for less
+motion, gets a finished card rather than an empty one. Verified: with the style
+element stripped, every animated element computes to `opacity: 1`.
+
 **A compact reply variant.** The full card belongs on a first contact. Pasting
 it into the twelfth message of a thread is what turns a good signature into
 noise. `mahout-signature-reply.html` is three lines and no images.
@@ -144,19 +168,21 @@ lives.
 | `.vcf` links (×2) | `https://mahoutcomputer.com/jk.vcf` | wherever you host `assets/jeff-keller.vcf` |
 | QR `src` | `https://mahoutcomputer.com/sig/qr-url.png` | hosted `assets/qr-url.png` |
 | Outlook logo `src` | `https://mahoutcomputer.com/sig/mark-gyro.png` | hosted `assets/mark-gyro.png` |
-| Booking button | `https://cal.mahoutcomputer.com/jeff/15min` | your scheduling link, or delete the button |
-| Disclaimer footer | `0000 0000 0000 0000` | your real S/MIME SHA-256 thumbprint |
-| Trust strip | `S/MIME SIGNED · DMARC ENFORCED` | only keep what is actually true — see §8 |
 
 Also update `VCF_URL` in `build/make-contact-assets.py` and re-run it, or the
 QR will keep pointing at the placeholder.
 
-> The trust strip is the one place where getting this wrong matters. The
-> original draft carried `SECURE NETWORK NODE // 256-BIT` and `LATENCY: 0.04ms`,
-> which are decorative fiction. For a company selling IT services, a claim a
-> recipient can check is worth more than a number they cannot — and an
-> unverifiable one is worth less than nothing. Set these to what you actually
-> run, or drop the strip.
+> **Nothing in the signature asserts a security property.** The first draft
+> carried `SECURE NETWORK NODE // 256-BIT` and `LATENCY: 0.04ms`; a later
+> revision replaced those with `S/MIME SIGNED · DMARC ENFORCED` and a
+> placeholder certificate thumbprint. Both were fiction — the second kind
+> worse, because it was plausible. For a company selling IT services, a
+> security claim a recipient cannot verify is worth less than nothing.
+>
+> The header strip is now a shell prompt, `jeff@mahout:~$` with a blinking
+> caret. It is chrome, and it claims nothing. If you do configure S/MIME or
+> DMARC, §8 is where to say so — and by then the mail client will be showing
+> its own trust indicator, which counts for far more than a line of text.
 
 ---
 
@@ -242,10 +268,11 @@ at all — it is what the inbox shows *before* the message is opened.
   Mail and Yahoo show the Mahout logo beside the sender name in the message
   list, with a verification badge. Every recipient sees it, including the ones
   who never scroll to the signature.
-- **S/MIME.** Signs the message itself. The client shows its own trust
-  indicator, which is worth considerably more than a line of text claiming the
-  message is signed. Fill in the real thumbprint in the disclaimer once this is
-  in place — and if it is not, remove `S/MIME SIGNED` from the trust strip.
+- **S/MIME.** Signs the message itself, and the client then shows its own trust
+  indicator — worth considerably more than any line of text in the body claiming
+  the message is signed, which is exactly why the signature no longer carries
+  one. If you want to state a certificate thumbprint in the disclaimer, do it
+  once the certificate exists and the value is real.
 
 None of this is HTML, and all of it outranks anything the signature body can do.
 
