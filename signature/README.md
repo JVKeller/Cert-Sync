@@ -60,8 +60,11 @@ animation on the legal disclaimer. Four problems, in rising order of severity:
    `max-height: 0` inline. Strip the CSS that opens it and the confidentiality
    notice is not collapsed — it is *unreachable*, present in the source and
    invisible to the reader.
-3. **Where it worked, it deleted the disclaimer.** A confidentiality notice
-   that erases itself after ten seconds is worse than no notice at all.
+3. **Where it worked, it hid the disclaimer on a timer.** The pane animated
+   back to `max-height: 0` after ten seconds — a re-collapse, not a deletion;
+   the text stayed in the message. Worth doing properly rather than dropping,
+   and it is back (see §3), fixed so that the collapse is a fold the reader can
+   undo rather than something that depends on CSS to be reachable at all.
 4. **The card was invisible in Outlook.** Light text sat on a background
    supplied by a CSS gradient and a `background-color` on a `<div>`. Word
    honours neither reliably; the failure mode is near-white text on white.
@@ -142,11 +145,28 @@ is now `#8695a8` at 6.6:1.
 **An animation layer, gated.** A boot sequence assembles the card top-left to
 bottom-right over about 0.9s; the job title types itself in behind a caret; a
 caret blinks in the header strip; CRT scanlines drift one line-pair every eight
-seconds. All of it lives inside `prefers-reduced-motion: no-preference`, which
+seconds. Opening the confidentiality notice starts a ten-second fuse bar, after
+which the panel folds itself away again — hovering the panel pauses the fuse, so
+it cannot shut from under someone who is reading it. All of it lives inside `prefers-reduced-motion: no-preference`, which
 matters for more than politeness — the boot keyframes are what set the starting
 opacity, so a client that drops the styling, or a reader who asked for less
 motion, gets a finished card rather than an empty one. Verified: with the style
 element stripped, every animated element computes to `opacity: 1`.
+
+**The notice toggle rides the action row.** It sits inline with *Add to
+Contacts* and *Send a Text* rather than on a line of its own, which takes 36px
+off the closed card — 271px rather than 307px. That needed the panel to be a
+*sibling* of `<details>` rather than a child, so the toggle can be inline while
+the panel spans the full card. Opening is then a `:has()` away, guarded by
+`@supports selector(:has(*))` so that where `:has()` is missing the notice
+simply stays visible rather than becoming collapsed and unopenable.
+
+One wrinkle worth knowing: after the fuse folds the panel, `<details>` is still
+`open` in the DOM, so the first click on the toggle closes that state with no
+visible change and the second reopens it. CSS cannot write DOM state back, so a
+one-click reopen is not available without JavaScript, which no mail client will
+run. The panel is never unreachable — it just costs an extra click in that one
+case.
 
 **A compact reply variant.** The full card belongs on a first contact. Pasting
 it into the twelfth message of a thread is what turns a good signature into

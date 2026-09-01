@@ -161,6 +161,43 @@
         from { background-position: 0 0, 0 0; }
         to   { background-position: 0 3px, 0 0; }
       }
+
+      /* Open the notice and it folds itself away again after ten seconds, with
+         a fuse bar showing the time left. It re-collapses - the text is never
+         removed, and the toggle reopens it. Hovering the panel pauses the
+         fuse, so it cannot yank itself shut from under someone reading it.
+         Under reduce-motion none of this applies and the notice just stays
+         open, which is the plain-toggle behaviour. */
+      @supports selector(:has(*)) {
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+          animation: noticeCycle 10s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover,
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover .fuse-fill {
+          animation-play-state: paused;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap .fuse-fill {
+          animation: fuseBurn 10s linear forwards;
+        }
+        .action-row:has(.sig-legal[open]) &gt; .sig-legal &gt; summary::before {
+          animation: markerCycle 10s steps(1, end) forwards;
+        }
+      }
+      @keyframes noticeCycle {
+        0%        { max-height: 0;     opacity: 0; }
+        5%, 92%   { max-height: 340px; opacity: 1; }
+        100%      { max-height: 0;     opacity: 0; }
+      }
+      @keyframes fuseBurn {
+        0%   { width: 100%; background-color: #06b6d4; }
+        72%  { background-color: #06b6d4; }
+        90%  { background-color: #eab308; }
+        100% { width: 0%; background-color: #ef4444; }
+      }
+      @keyframes markerCycle {
+        0%, 92% { transform: rotate(90deg); }
+        100%    { transform: none; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -206,6 +243,11 @@
           disclaimer is still delivered - it just isn&#x27;t folded away.
           That is the correct way round for a legal notice.
        --------------------------------------------------------------- */
+    /* Actions and the notice toggle share one line. */
+    .action-row { line-height: 0; }
+    .action-row &gt; a { line-height: normal; }
+    .sig-legal { display: inline-block; vertical-align: middle; line-height: normal; }
+
     .sig-legal &gt; summary { list-style: none; cursor: pointer; display: inline-block; }
     .sig-legal &gt; summary::-webkit-details-marker { display: none; }
     .sig-legal &gt; summary::marker { content: &quot;&quot;; }
@@ -218,6 +260,22 @@
       transition: transform 0.2s ease;
     }
     .sig-legal[open] &gt; summary::before { transform: rotate(90deg); }
+
+    /* The panel sits next to the toggle rather than inside it, so opening is a
+       :has() away. Guarded, because where :has() is missing the right outcome
+       is the notice simply staying visible - never collapsed and unopenable. */
+    @supports selector(:has(*)) {
+      .sig-legal-wrap {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.32s ease, opacity 0.24s ease;
+      }
+      .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+        max-height: 340px;
+        opacity: 1;
+      }
+    }
 
     /* ---------------------------------------------------------------
        4. DARK-MODE DEFENCE
@@ -416,22 +474,35 @@
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
-              &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
-              &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
-              &lt;/a&gt;
-              &lt;!--&lt;![endif]--&gt;
+              &lt;!-- The notice toggle rides the same row as the actions. Its panel is a
+                   sibling rather than a child of &lt;details&gt;, so the panel can span the
+                   full card while the toggle stays inline. --&gt;
+              &lt;div class=&quot;action-row&quot;&gt;
+                &lt;!--[if !mso]&gt;&lt;!--&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
+                &lt;/a&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 10px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
+                &lt;/a&gt;
+                &lt;!--&lt;![endif]--&gt;
+                &lt;details class=&quot;sig-legal boot boot-8&quot;&gt;
+                  &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
+                &lt;/details&gt;
+              &lt;/div&gt;
 
-              &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
-              &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
-                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
+              &lt;!-- The wrapper carries no inline styles, so the collapse can drive it
+                   without !important - which would otherwise outrank the animation
+                   and freeze the panel open. The panel keeps its own box inline, so
+                   a client that drops the styling still shows a finished notice. --&gt;
+              &lt;div class=&quot;sig-legal-wrap&quot;&gt;
+                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 10px;&quot;&gt;
+
+                  &lt;div style=&quot;height: 2px; background-color: #12202c; border-radius: 1px; overflow: hidden; margin-bottom: 9px;&quot;&gt;
+                    &lt;div class=&quot;fuse-fill&quot; style=&quot;height: 2px; width: 100%; background-color: #06b6d4;&quot;&gt;&lt;/div&gt;
+                  &lt;/div&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
                     This message contains confidential information and is intended only for the named
@@ -443,7 +514,6 @@
                   &lt;/div&gt;
 
                 &lt;/div&gt;
-              &lt;/details&gt;
               &lt;/div&gt;
 
             &lt;/td&gt;
@@ -596,6 +666,43 @@
         from { background-position: 0 0, 0 0; }
         to   { background-position: 0 3px, 0 0; }
       }
+
+      /* Open the notice and it folds itself away again after ten seconds, with
+         a fuse bar showing the time left. It re-collapses - the text is never
+         removed, and the toggle reopens it. Hovering the panel pauses the
+         fuse, so it cannot yank itself shut from under someone reading it.
+         Under reduce-motion none of this applies and the notice just stays
+         open, which is the plain-toggle behaviour. */
+      @supports selector(:has(*)) {
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+          animation: noticeCycle 10s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover,
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover .fuse-fill {
+          animation-play-state: paused;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap .fuse-fill {
+          animation: fuseBurn 10s linear forwards;
+        }
+        .action-row:has(.sig-legal[open]) &gt; .sig-legal &gt; summary::before {
+          animation: markerCycle 10s steps(1, end) forwards;
+        }
+      }
+      @keyframes noticeCycle {
+        0%        { max-height: 0;     opacity: 0; }
+        5%, 92%   { max-height: 340px; opacity: 1; }
+        100%      { max-height: 0;     opacity: 0; }
+      }
+      @keyframes fuseBurn {
+        0%   { width: 100%; background-color: #06b6d4; }
+        72%  { background-color: #06b6d4; }
+        90%  { background-color: #eab308; }
+        100% { width: 0%; background-color: #ef4444; }
+      }
+      @keyframes markerCycle {
+        0%, 92% { transform: rotate(90deg); }
+        100%    { transform: none; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -641,6 +748,11 @@
           disclaimer is still delivered - it just isn&#x27;t folded away.
           That is the correct way round for a legal notice.
        --------------------------------------------------------------- */
+    /* Actions and the notice toggle share one line. */
+    .action-row { line-height: 0; }
+    .action-row &gt; a { line-height: normal; }
+    .sig-legal { display: inline-block; vertical-align: middle; line-height: normal; }
+
     .sig-legal &gt; summary { list-style: none; cursor: pointer; display: inline-block; }
     .sig-legal &gt; summary::-webkit-details-marker { display: none; }
     .sig-legal &gt; summary::marker { content: &quot;&quot;; }
@@ -653,6 +765,22 @@
       transition: transform 0.2s ease;
     }
     .sig-legal[open] &gt; summary::before { transform: rotate(90deg); }
+
+    /* The panel sits next to the toggle rather than inside it, so opening is a
+       :has() away. Guarded, because where :has() is missing the right outcome
+       is the notice simply staying visible - never collapsed and unopenable. */
+    @supports selector(:has(*)) {
+      .sig-legal-wrap {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.32s ease, opacity 0.24s ease;
+      }
+      .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+        max-height: 340px;
+        opacity: 1;
+      }
+    }
 
     /* ---------------------------------------------------------------
        4. DARK-MODE DEFENCE
@@ -851,22 +979,35 @@
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
-              &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
-              &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
-              &lt;/a&gt;
-              &lt;!--&lt;![endif]--&gt;
+              &lt;!-- The notice toggle rides the same row as the actions. Its panel is a
+                   sibling rather than a child of &lt;details&gt;, so the panel can span the
+                   full card while the toggle stays inline. --&gt;
+              &lt;div class=&quot;action-row&quot;&gt;
+                &lt;!--[if !mso]&gt;&lt;!--&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
+                &lt;/a&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 10px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
+                &lt;/a&gt;
+                &lt;!--&lt;![endif]--&gt;
+                &lt;details class=&quot;sig-legal boot boot-8&quot;&gt;
+                  &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
+                &lt;/details&gt;
+              &lt;/div&gt;
 
-              &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
-              &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
-                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
+              &lt;!-- The wrapper carries no inline styles, so the collapse can drive it
+                   without !important - which would otherwise outrank the animation
+                   and freeze the panel open. The panel keeps its own box inline, so
+                   a client that drops the styling still shows a finished notice. --&gt;
+              &lt;div class=&quot;sig-legal-wrap&quot;&gt;
+                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 10px;&quot;&gt;
+
+                  &lt;div style=&quot;height: 2px; background-color: #12202c; border-radius: 1px; overflow: hidden; margin-bottom: 9px;&quot;&gt;
+                    &lt;div class=&quot;fuse-fill&quot; style=&quot;height: 2px; width: 100%; background-color: #06b6d4;&quot;&gt;&lt;/div&gt;
+                  &lt;/div&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
                     This message contains confidential information and is intended only for the named
@@ -878,7 +1019,6 @@
                   &lt;/div&gt;
 
                 &lt;/div&gt;
-              &lt;/details&gt;
               &lt;/div&gt;
 
             &lt;/td&gt;
@@ -1070,22 +1210,35 @@
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
-              &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
-              &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
-              &lt;/a&gt;
-              &lt;!--&lt;![endif]--&gt;
+              &lt;!-- The notice toggle rides the same row as the actions. Its panel is a
+                   sibling rather than a child of , so the panel can span the
+                   full card while the toggle stays inline. --&gt;
+              &lt;div class=&quot;action-row&quot;&gt;
+                &lt;!--[if !mso]&gt;&lt;!--&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
+                &lt;/a&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 10px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
+                &lt;/a&gt;
+                &lt;!--&lt;![endif]--&gt;
+                
+                  &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
+                
+              &lt;/div&gt;
 
-              &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
-              
-                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
-                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
+              &lt;!-- The wrapper carries no inline styles, so the collapse can drive it
+                   without !important - which would otherwise outrank the animation
+                   and freeze the panel open. The panel keeps its own box inline, so
+                   a client that drops the styling still shows a finished notice. --&gt;
+              &lt;div class=&quot;sig-legal-wrap&quot;&gt;
+                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 10px;&quot;&gt;
+
+                  &lt;div style=&quot;height: 2px; background-color: #12202c; border-radius: 1px; overflow: hidden; margin-bottom: 9px;&quot;&gt;
+                    &lt;div class=&quot;fuse-fill&quot; style=&quot;height: 2px; width: 100%; background-color: #06b6d4;&quot;&gt;&lt;/div&gt;
+                  &lt;/div&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
                     This message contains confidential information and is intended only for the named
@@ -1097,7 +1250,6 @@
                   &lt;/div&gt;
 
                 &lt;/div&gt;
-              
               &lt;/div&gt;
 
             &lt;/td&gt;
@@ -1283,13 +1435,26 @@
               &lt;/v:roundrect&gt;
               
 
-              
+              &lt;!-- The notice toggle rides the same row as the actions. Its panel is a
+                   sibling rather than a child of , so the panel can span the
+                   full card while the toggle stays inline. --&gt;
+              &lt;div class=&quot;action-row&quot;&gt;
+                
+                
+                  &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
+                
+              &lt;/div&gt;
 
-              &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
-              
-                &lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;
-                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b;  padding: 11px 13px; margin-top: 7px;&quot;&gt;
+              &lt;!-- The wrapper carries no inline styles, so the collapse can drive it
+                   without !important - which would otherwise outrank the animation
+                   and freeze the panel open. The panel keeps its own box inline, so
+                   a client that drops the styling still shows a finished notice. --&gt;
+              &lt;div class=&quot;sig-legal-wrap&quot;&gt;
+                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b;  padding: 11px 13px; margin-top: 10px;&quot;&gt;
+
+                  &lt;div style=&quot;height: 2px; background-color: #12202c;  overflow: hidden; margin-bottom: 9px;&quot;&gt;
+                    &lt;div class=&quot;fuse-fill&quot; style=&quot;height: 2px; width: 100%; background-color: #06b6d4;&quot;&gt;&lt;/div&gt;
+                  &lt;/div&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
                     This message contains confidential information and is intended only for the named
@@ -1301,7 +1466,6 @@
                   &lt;/div&gt;
 
                 &lt;/div&gt;
-              
               &lt;/div&gt;
 
             &lt;/td&gt;
@@ -1454,6 +1618,43 @@
         from { background-position: 0 0, 0 0; }
         to   { background-position: 0 3px, 0 0; }
       }
+
+      /* Open the notice and it folds itself away again after ten seconds, with
+         a fuse bar showing the time left. It re-collapses - the text is never
+         removed, and the toggle reopens it. Hovering the panel pauses the
+         fuse, so it cannot yank itself shut from under someone reading it.
+         Under reduce-motion none of this applies and the notice just stays
+         open, which is the plain-toggle behaviour. */
+      @supports selector(:has(*)) {
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+          animation: noticeCycle 10s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover,
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap:hover .fuse-fill {
+          animation-play-state: paused;
+        }
+        .action-row:has(.sig-legal[open]) + .sig-legal-wrap .fuse-fill {
+          animation: fuseBurn 10s linear forwards;
+        }
+        .action-row:has(.sig-legal[open]) &gt; .sig-legal &gt; summary::before {
+          animation: markerCycle 10s steps(1, end) forwards;
+        }
+      }
+      @keyframes noticeCycle {
+        0%        { max-height: 0;     opacity: 0; }
+        5%, 92%   { max-height: 340px; opacity: 1; }
+        100%      { max-height: 0;     opacity: 0; }
+      }
+      @keyframes fuseBurn {
+        0%   { width: 100%; background-color: #06b6d4; }
+        72%  { background-color: #06b6d4; }
+        90%  { background-color: #eab308; }
+        100% { width: 0%; background-color: #ef4444; }
+      }
+      @keyframes markerCycle {
+        0%, 92% { transform: rotate(90deg); }
+        100%    { transform: none; }
+      }
     }
 
     /* ---------------------------------------------------------------
@@ -1499,6 +1700,11 @@
           disclaimer is still delivered - it just isn&#x27;t folded away.
           That is the correct way round for a legal notice.
        --------------------------------------------------------------- */
+    /* Actions and the notice toggle share one line. */
+    .action-row { line-height: 0; }
+    .action-row &gt; a { line-height: normal; }
+    .sig-legal { display: inline-block; vertical-align: middle; line-height: normal; }
+
     .sig-legal &gt; summary { list-style: none; cursor: pointer; display: inline-block; }
     .sig-legal &gt; summary::-webkit-details-marker { display: none; }
     .sig-legal &gt; summary::marker { content: &quot;&quot;; }
@@ -1511,6 +1717,22 @@
       transition: transform 0.2s ease;
     }
     .sig-legal[open] &gt; summary::before { transform: rotate(90deg); }
+
+    /* The panel sits next to the toggle rather than inside it, so opening is a
+       :has() away. Guarded, because where :has() is missing the right outcome
+       is the notice simply staying visible - never collapsed and unopenable. */
+    @supports selector(:has(*)) {
+      .sig-legal-wrap {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.32s ease, opacity 0.24s ease;
+      }
+      .action-row:has(.sig-legal[open]) + .sig-legal-wrap {
+        max-height: 340px;
+        opacity: 1;
+      }
+    }
 
     /* ---------------------------------------------------------------
        4. DARK-MODE DEFENCE
@@ -1709,22 +1931,35 @@
               &lt;/v:roundrect&gt;
               &lt;![endif]--&gt;
 
-              &lt;!--[if !mso]&gt;&lt;!--&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
-              &lt;/a&gt;
-              &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
-                 style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase;&quot;&gt;
-                &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
-              &lt;/a&gt;
-              &lt;!--&lt;![endif]--&gt;
+              &lt;!-- The notice toggle rides the same row as the actions. Its panel is a
+                   sibling rather than a child of &lt;details&gt;, so the panel can span the
+                   full card while the toggle stays inline. --&gt;
+              &lt;div class=&quot;action-row&quot;&gt;
+                &lt;!--[if !mso]&gt;&lt;!--&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-6&quot; href=&quot;https://mahoutcomputer.com/jk.vcf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #0284c7; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 6px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8595;&lt;/span&gt; Add to Contacts
+                &lt;/a&gt;
+                &lt;a class=&quot;sig-btn t-mid boot boot-7&quot; href=&quot;sms:+17163200004&quot;
+                   style=&quot;display: inline-block; font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 800; color: #cbd5e1; text-decoration: none; padding: 7px 13px; background-color: #0b1120; border: 1px solid #1e293b; border-bottom: 2px solid #334155; border-radius: 6px; letter-spacing: 0.7px; text-transform: uppercase; margin-right: 10px;&quot;&gt;
+                  &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#9993;&lt;/span&gt; Send a Text
+                &lt;/a&gt;
+                &lt;!--&lt;![endif]--&gt;
+                &lt;details class=&quot;sig-legal boot boot-8&quot;&gt;
+                  &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
+                &lt;/details&gt;
+              &lt;/div&gt;
 
-              &lt;!-- ---------- COLLAPSIBLE DISCLAIMER ---------- --&gt;
-              &lt;div class=&quot;boot boot-8&quot; style=&quot;margin-top: 12px;&quot;&gt;
-              &lt;details class=&quot;sig-legal&quot;&gt;
-                &lt;summary style=&quot;cursor: pointer; padding: 3px 0;&quot;&gt;&lt;span class=&quot;t-dim&quot; style=&quot;font-family: &#x27;SF Mono&#x27;, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 700; color: #8695a8; letter-spacing: 0.6px; text-transform: uppercase;&quot;&gt;Confidentiality notice&lt;/span&gt;&lt;/summary&gt;
-                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 7px;&quot;&gt;
+              &lt;!-- The wrapper carries no inline styles, so the collapse can drive it
+                   without !important - which would otherwise outrank the animation
+                   and freeze the panel open. The panel keeps its own box inline, so
+                   a client that drops the styling still shows a finished notice. --&gt;
+              &lt;div class=&quot;sig-legal-wrap&quot;&gt;
+                &lt;div class=&quot;sig-legal-body bg-inset&quot; style=&quot;background-color: #030712; border: 1px solid #1e293b; border-radius: 6px; padding: 11px 13px; margin-top: 10px;&quot;&gt;
+
+                  &lt;div style=&quot;height: 2px; background-color: #12202c; border-radius: 1px; overflow: hidden; margin-bottom: 9px;&quot;&gt;
+                    &lt;div class=&quot;fuse-fill&quot; style=&quot;height: 2px; width: 100%; background-color: #06b6d4;&quot;&gt;&lt;/div&gt;
+                  &lt;/div&gt;
 
                   &lt;div class=&quot;t-lo&quot; style=&quot;font-size: 10px; color: #94a3b8; mso-line-height-rule: exactly; line-height: 15px;&quot;&gt;
                     This message contains confidential information and is intended only for the named
@@ -1736,7 +1971,6 @@
                   &lt;/div&gt;
 
                 &lt;/div&gt;
-              &lt;/details&gt;
               &lt;/div&gt;
 
             &lt;/td&gt;
