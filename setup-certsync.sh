@@ -1186,12 +1186,13 @@ STATIC_RELOAD="__STATIC_RELOAD__"
 SSH_OPTS=(-i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15)
 
 # Persistent log so unattended runs (Certbot deploy hook) are diagnosable.
-# Every line is timestamped and tee'd to stderr so interactive `certsync`
+# Every line is timestamped and tee'd to stdout (not stderr: Certbot
+# reports any hook stderr as "error output") so interactive `certsync`
 # runs still show output live.
 LOG_DIR=/var/log
 CERTSYNC_LOG="$LOG_DIR/certsync.log"
 touch "$CERTSYNC_LOG" 2>/dev/null || CERTSYNC_LOG=/tmp/certsync.log
-log() { echo "$(date '+%F %T') [Cert-Sync] $*" | tee -a "$CERTSYNC_LOG" >&2; }
+log() { echo "$(date '+%F %T') [Cert-Sync] $*" | tee -a "$CERTSYNC_LOG"; }
 
 on_err() {
   local rc=$?
