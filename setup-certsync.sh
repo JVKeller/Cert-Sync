@@ -1319,6 +1319,70 @@ fi
 log "Reloading proxy: $RELOAD"
 sleep 3
 ssh "${SSH_OPTS[@]}" "$NGINX_SERVER" "$RELOAD"
+
+# Reload nginx on THIS host too if it serves the lineage (e.g. Tactical RMM's
+# own nginx reads /etc/letsencrypt/live/<lineage>). LAN clients with split DNS
+# may reach this host directly, bypassing the proxy, and nginx keeps the old
+# cert in memory until reloaded.
+if command -v nginx >/dev/null 2>&1 && systemctl is-active --quiet nginx 2>/dev/null; then
+  if nginx -T 2>/dev/null | grep -q "/etc/letsencrypt/live/$LINEAGE_NAME/"; then
+    log "Local nginx uses this certificate; reloading it (systemctl reload nginx)."
+    systemctl reload nginx || log "WARNING: local nginx reload failed."
+  fi
+fi
+
+# Verify the proxy is actually SERVING the new cert. A reload can exit 0 yet
+# leave the old cert live (wrong unit, master not re-reading, etc.).
+LOCAL_SERIAL=$(openssl x509 -noout -serial -in "$LOCAL_CERT" 2>/dev/null | cut -d= -f2 || true)
+PROXY_HOST="${NGINX_SERVER#*@}"
+VERIFY_FQDNS=()
+for sub in $SUBDOMAINS; do VERIFY_FQDNS+=("$sub.$BASE_DOMAIN"); done
+
+served_serial() {
+  timeout 15 openssl s_client -connect "$PROXY_HOST:443" -servername "$1" </dev/null 2>/dev/null \
+    | openssl x509 -noout -serial 2>/dev/null | cut -d= -f2 || true
+}
+verify_served() {
+  local bad=0 fqdn got
+  for fqdn in "${VERIFY_FQDNS[@]}"; do
+    got=$(served_serial "$fqdn")
+    if [[ -z "$got" ]]; then
+      log "  $fqdn: no TLS answer from $PROXY_HOST:443 (cannot verify)"
+    elif [[ "$got" == "$LOCAL_SERIAL" ]]; then
+      log "  $fqdn: serving the new certificate (serial $got)"
+    else
+      log "  $fqdn: STILL serving serial $got (expected $LOCAL_SERIAL)"
+      bad=1
+    fi
+  done
+  return $bad
+}
+restart_cmd() {
+  case "$RELOAD" in
+    "systemctl reload "*)            echo "systemctl restart ${RELOAD#systemctl reload }" ;;
+    "docker exec "*" nginx -s reload") echo "docker restart $CONTAINER" ;;
+    *) echo "" ;;
+  esac
+}
+
+if [[ -n "$LOCAL_SERIAL" && ${#VERIFY_FQDNS[@]} -gt 0 ]]; then
+  log "Verifying the proxy is serving the new certificate..."
+  sleep 2
+  if ! verify_served; then
+    RESTART=$(restart_cmd)
+    if [[ -z "$RESTART" ]]; then
+      log "ERROR: proxy is still serving the old certificate after '$RELOAD', and no restart command is known for backend $BACKEND. Restart the proxy by hand."
+      exit 1
+    fi
+    log "Reload did not take effect; restarting the proxy instead: $RESTART"
+    ssh "${SSH_OPTS[@]}" "$NGINX_SERVER" "$RESTART"
+    sleep 5
+    if ! verify_served; then
+      log "ERROR: proxy is STILL serving the old certificate after '$RESTART'. Check the proxy by hand."
+      exit 1
+    fi
+  fi
+fi
 log "Certificate synchronization completed successfully."
 log "===== cert-sync run finished OK ====="
 HOOK_EOF
